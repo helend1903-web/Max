@@ -6,14 +6,14 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Живые фразы" />
-  <meta name="theme-color" id="themeColorMeta" content="#253840" />
+  <meta name="theme-color" id="themeColorMeta" content="#263A42" />
   <title>Живые фразы</title>
   <style>
     :root {
       --app-height: 100dvh;
       --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-      /* Базовые токены (Скандинавская студия — по умолчанию) */
+      /* Тема 1: Скандинавская студия */
       --bg-top: #263A42;
       --bg-bottom: #1B2B32;
       --bg-pattern: none;
@@ -32,7 +32,7 @@
       --card-radius: 24px;
       --card-shadow: 0 14px 32px rgba(8, 17, 21, 0.34), 0 3px 8px rgba(8, 17, 21, 0.18);
 
-      --phrase-text: #F5F0E6;
+      --caption-text: #222B2E;
       --highlight-bg: #F3C669;
       --highlight-edge: #C99535;
       --highlight-text: #2D2006;
@@ -42,12 +42,11 @@
       --chip-edge: #B6AB98;
       --chip-text: #1F343C;
       --chip-active-bg: #EAE2D3;
-      --chip-radius: 15px;
+      --chip-radius: 13px;
 
-      --undo-bg: rgba(255, 255, 255, 0.1);
-      --undo-border: rgba(255, 255, 255, 0.2);
-      --undo-edge: rgba(0, 0, 0, 0.3);
-      --undo-text: #D7E1E4;
+      --undo-bg: rgba(255, 255, 255, 0.12);
+      --undo-border: rgba(255, 255, 255, 0.22);
+      --undo-color: #EAE4D8;
 
       --share-bg: #D46F43;
       --share-edge: #9E4A26;
@@ -65,7 +64,7 @@
       --dot-current: #D46F43;
       --sound-color: #2E6F78;
 
-      /* Светлая палитра экрана настроек */
+      /* Палитра настроек */
       --modal-bg: #F5F1E8;
       --modal-card: #FFFEFA;
       --modal-border: #E2DACB;
@@ -79,7 +78,7 @@
       --modal-danger-soft: #FDEEEC;
     }
 
-    /* Тема 2: Полевой дневник (Приключение) */
+    /* Тема 2: Полевой дневник */
     :root[data-theme="journal"] {
       --bg-top: #D8E1D4;
       --bg-bottom: #C3D0BF;
@@ -99,7 +98,7 @@
       --card-radius: 18px;
       --card-shadow: 0 10px 24px rgba(34, 56, 44, 0.14), 0 2px 5px rgba(34, 56, 44, 0.08);
 
-      --phrase-text: #1F3329;
+      --caption-text: #1F3329;
       --highlight-bg: #F6D47E;
       --highlight-edge: #CFA03B;
       --highlight-text: #362505;
@@ -109,12 +108,11 @@
       --chip-edge: #6F8974;
       --chip-text: #223A2E;
       --chip-active-bg: #ECF2EA;
-      --chip-radius: 11px;
+      --chip-radius: 10px;
 
       --undo-bg: #E5DFCE;
-      --undo-border: #C5BCA6;
-      --undo-edge: #A69C86;
-      --undo-text: #4F493C;
+      --undo-border: #B8AF99;
+      --undo-color: #3F3A2F;
 
       --share-bg: #2F684D;
       --share-edge: #1E4935;
@@ -133,7 +131,7 @@
       --sound-color: #2F684D;
     }
 
-    /* Тема 3: Тёмный зал (вечерний) */
+    /* Тема 3: Тёмный зал */
     :root[data-theme="cinema"] {
       --bg-top: #1C2026;
       --bg-bottom: #121519;
@@ -153,7 +151,7 @@
       --card-radius: 22px;
       --card-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
 
-      --phrase-text: #F2EFE9;
+      --caption-text: #202328;
       --highlight-bg: #F0BC5B;
       --highlight-edge: #B9872C;
       --highlight-text: #271B04;
@@ -163,12 +161,11 @@
       --chip-edge: #13181E;
       --chip-text: #E9F0F5;
       --chip-active-bg: #323E4B;
-      --chip-radius: 14px;
+      --chip-radius: 13px;
 
-      --undo-bg: #23262C;
-      --undo-border: #343942;
-      --undo-edge: #111317;
-      --undo-text: #9BA3B0;
+      --undo-bg: #252A32;
+      --undo-border: #39404D;
+      --undo-color: #D2D7E0;
 
       --share-bg: #3A8069;
       --share-edge: #245746;
@@ -200,11 +197,10 @@
       background-color: var(--bg-bottom);
       background-image: var(--bg-pattern), linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
       background-size: var(--bg-pattern-size), 100% 100%;
-      color: var(--phrase-text);
+      color: var(--topbar-text);
       font-family: var(--font-round);
       overflow: hidden;
       overscroll-behavior: none;
-      transition: background-color 0.25s ease;
     }
 
     button {
@@ -219,8 +215,8 @@
       height: var(--app-height);
       max-width: 660px;
       margin: 0 auto;
-      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)) 14px;
-      gap: 10px;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom)) 12px;
+      gap: 8px;
     }
 
     /* Верхняя панель */
@@ -230,22 +226,22 @@
       justify-content: space-between;
       gap: 8px;
       flex-shrink: 0;
-      min-height: 36px;
+      min-height: 34px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       font-size: 15px;
       font-weight: 700;
       color: var(--topbar-text);
-      letter-spacing: 0.02em;
+      letter-spacing: 0.01em;
     }
 
     .brand-dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: var(--brand-dot);
       box-shadow: 0 0 0 3px var(--brand-dot-ring);
@@ -267,12 +263,12 @@
       color: #FFFFFF;
       font-size: 14px;
       font-weight: 600;
-      padding: 7px 14px;
-      border-radius: 13px;
-      box-shadow: 0 3px 0 var(--share-edge);
+      padding: 6px 13px;
+      border-radius: 12px;
+      box-shadow: 0 2px 0 var(--share-edge);
       cursor: pointer;
       transition: transform 0.1s ease, box-shadow 0.1s ease;
-      animation: popIn 0.22s ease;
+      animation: popIn 0.2s ease;
     }
 
     .share-btn.hidden {
@@ -281,19 +277,19 @@
 
     .share-btn:active {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--share-edge);
+      box-shadow: none;
     }
 
     .settings-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 36px;
-      height: 36px;
+      width: 34px;
+      height: 34px;
       background: var(--settings-bg);
       border: 1.5px solid var(--settings-border);
       color: var(--settings-color);
-      border-radius: 12px;
+      border-radius: 11px;
       cursor: pointer;
     }
 
@@ -301,11 +297,11 @@
       opacity: 0.78;
     }
 
-    /* Центральная карточка */
+    /* Центральная карточка — занимает максимум высоты */
     .stage {
       position: relative;
       flex: 1 1 auto;
-      min-height: 130px;
+      min-height: 160px;
       background: var(--card);
       border: 2px solid var(--card-border);
       border-radius: var(--card-radius);
@@ -317,12 +313,11 @@
       cursor: pointer;
     }
 
-    /* Внутренняя тонкая рамка для темы Полевой дневник */
     :root[data-theme="journal"] .stage::after {
       content: "";
       position: absolute;
-      inset: 7px;
-      border: 1px dashed rgba(130, 152, 126, 0.45);
+      inset: 6px;
+      border: 1px dashed rgba(130, 152, 126, 0.42);
       border-radius: 12px;
       pointer-events: none;
       z-index: 3;
@@ -334,10 +329,10 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      padding: 14px;
+      padding: 6px 8px 46px 8px;
       opacity: 0;
       transform: scale(0.985);
-      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
       user-select: none;
       -webkit-user-select: none;
@@ -348,18 +343,18 @@
       transform: scale(1);
     }
 
+    /* Точки прогресса — в левом верхнем углу карточки, не закрывают героя */
     .progress-dots {
       position: absolute;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%);
+      top: 10px;
+      left: 10px;
       z-index: 5;
       display: flex;
-      gap: 7px;
-      padding: 6px 12px;
+      gap: 5px;
+      padding: 5px 9px;
       border-radius: 999px;
-      background: rgba(255, 254, 250, 0.9);
-      border: 1px solid rgba(215, 206, 190, 0.9);
+      background: rgba(255, 254, 250, 0.88);
+      border: 1px solid rgba(215, 206, 190, 0.85);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       opacity: 0;
@@ -372,8 +367,8 @@
     }
 
     .p-dot {
-      width: 9px;
-      height: 9px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--dot-idle);
       transition: background 0.25s ease, transform 0.25s ease;
@@ -385,24 +380,25 @@
 
     .p-dot.current {
       background: var(--dot-current);
-      transform: scale(1.22);
+      transform: scale(1.25);
     }
 
+    /* Значок звука — в правом верхнем углу, не мешает подписи снизу */
     .sound-badge {
       position: absolute;
-      right: 13px;
-      bottom: 13px;
+      top: 10px;
+      right: 10px;
       z-index: 5;
-      width: 40px;
-      height: 40px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
-      background: rgba(255, 254, 250, 0.94);
+      background: rgba(255, 254, 250, 0.9);
       border: 1.5px solid #DFD7C8;
       color: var(--sound-color);
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 3px 10px rgba(40, 35, 25, 0.1);
+      box-shadow: 0 2px 8px rgba(40, 35, 25, 0.08);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
@@ -419,17 +415,62 @@
       animation: softPulse 0.9s ease-in-out infinite;
     }
 
+    /* Подпись фразы прямо внутри карточки по нижнему краю */
+    .phrase-overlay {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      z-index: 5;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 3px 6px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      background: rgba(255, 254, 250, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.2;
+      text-align: center;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .phrase-overlay.visible {
+      opacity: 1;
+    }
+
+    .phrase-word {
+      padding: 2px 6px;
+      border-radius: 8px;
+      color: var(--caption-text);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .phrase-word.active {
+      background: var(--highlight-bg);
+      color: var(--highlight-text);
+      box-shadow: inset 0 -2px 0 var(--highlight-edge);
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     .stage-placeholder {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       text-align: center;
       color: #7D7468;
-      padding: 24px;
-      font-size: 16px;
+      padding: 20px;
+      font-size: 15px;
       line-height: 1.45;
-      max-width: 310px;
+      max-width: 290px;
       transition: opacity 0.2s ease;
     }
 
@@ -439,9 +480,9 @@
     }
 
     .placeholder-art {
-      width: 66px;
-      height: 66px;
-      border-radius: 20px;
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
       background: #F1EAE0;
       color: #8A7F6E;
       display: flex;
@@ -449,45 +490,13 @@
       justify-content: center;
     }
 
-    /* Плашка фразы */
-    .phrase-display {
-      flex-shrink: 0;
-      min-height: 46px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 6px 8px;
-      padding: 6px 10px;
-      font-size: 25px;
-      font-weight: 700;
-      line-height: 1.25;
-      text-align: center;
-      letter-spacing: 0.01em;
-    }
-
-    .phrase-word {
-      padding: 3px 8px;
-      border-radius: 10px;
-      color: var(--phrase-text);
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .phrase-word.active {
-      background: var(--highlight-bg);
-      color: var(--highlight-text);
-      box-shadow: inset 0 -2px 0 var(--highlight-edge);
-      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* Плитки-подсказки */
+    /* Полоса подсказок слов (схлопывается в 0, когда подсказок нет) */
     .chips-bar {
       flex-shrink: 0;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
       justify-content: center;
-      padding: 2px 0;
     }
 
     .chips-bar.hidden {
@@ -498,74 +507,59 @@
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       background: var(--chip-bg);
       border: 1.5px solid var(--chip-border);
       color: var(--chip-text);
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 600;
-      padding: 9px 16px;
+      padding: 7px 14px;
       border-radius: var(--chip-radius);
-      box-shadow: 0 3px 0 var(--chip-edge);
+      box-shadow: 0 2px 0 var(--chip-edge);
       cursor: pointer;
       user-select: none;
       -webkit-user-select: none;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
     }
 
     .chip:active {
       transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--chip-edge);
+      box-shadow: none;
       background: var(--chip-active-bg);
     }
 
-    /* Цветные бирки с «отверстием» для темы Полевой дневник */
-    :root[data-theme="journal"] .chip:not(.undo)::before {
+    :root[data-theme="journal"] .chip::before {
       content: "";
-      width: 6px;
-      height: 6px;
+      width: 5px;
+      height: 5px;
       border-radius: 50%;
       background: currentColor;
       opacity: 0.35;
       flex-shrink: 0;
     }
 
-    :root[data-theme="journal"] .chip:not(.undo):nth-child(3n+1) {
+    :root[data-theme="journal"] .chip:nth-child(3n+1) {
       background: #F4F8F2;
       border-color: #8CA891;
-      box-shadow: 0 3px 0 #6D8A72;
+      box-shadow: 0 2px 0 #6D8A72;
       color: #213B2D;
     }
 
-    :root[data-theme="journal"] .chip:not(.undo):nth-child(3n+2) {
+    :root[data-theme="journal"] .chip:nth-child(3n+2) {
       background: #FCF6E7;
       border-color: #D4B577;
-      box-shadow: 0 3px 0 #B39354;
+      box-shadow: 0 2px 0 #B39354;
       color: #4A3512;
     }
 
-    :root[data-theme="journal"] .chip:not(.undo):nth-child(3n+3) {
+    :root[data-theme="journal"] .chip:nth-child(3n+3) {
       background: #EDF3F6;
       border-color: #8EAEC0;
-      box-shadow: 0 3px 0 #6D8EA0;
+      box-shadow: 0 2px 0 #6D8EA0;
       color: #213C4B;
     }
 
-    .chip.undo {
-      background: var(--undo-bg);
-      border-color: var(--undo-border);
-      color: var(--undo-text);
-      box-shadow: 0 3px 0 var(--undo-edge);
-      font-size: 15px;
-      padding: 9px 13px;
-    }
-
-    .chip.undo:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 var(--undo-edge);
-    }
-
-    /* Поле ввода */
+    /* Нижняя строка: поле ввода + компактная кнопка «шаг назад» */
     .input-row {
       flex-shrink: 0;
       display: flex;
@@ -583,17 +577,17 @@
     .text-input {
       width: 100%;
       font-family: var(--font-round);
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 500;
-      padding: 13px 46px 13px 16px;
-      border-radius: 17px;
+      padding: 11px 42px 11px 14px;
+      border-radius: 16px;
       border: 2px solid var(--input-border);
       background: var(--input-bg);
       color: var(--input-text);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
       outline: none;
       -webkit-appearance: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease;
     }
 
     .text-input::placeholder {
@@ -606,9 +600,9 @@
 
     .clear-btn {
       position: absolute;
-      right: 8px;
-      width: 34px;
-      height: 34px;
+      right: 7px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: none;
       background: var(--clear-bg);
@@ -627,24 +621,61 @@
       pointer-events: auto;
     }
 
-    @media (max-height: 540px) {
+    /* Компактная кнопка отката на один шаг справа от поля ввода */
+    .undo-step-btn {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: 1.5px solid var(--undo-border);
+      background: var(--undo-bg);
+      color: var(--undo-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    .undo-step-btn.hidden {
+      display: none;
+    }
+
+    .undo-step-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Ещё плотнее при открытой клавиатуре iPhone */
+    @media (max-height: 580px) {
       .app {
         gap: 6px;
-        padding-top: 6px;
-        padding-bottom: 8px;
+        padding-top: max(6px, env(safe-area-inset-top));
+        padding-bottom: 6px;
       }
       .topbar { min-height: 30px; }
       .stage { border-radius: 18px; }
-      .phrase-display {
-        min-height: 34px;
-        font-size: 20px;
-        padding: 2px 6px;
+      .stage-img { padding: 4px 6px 36px 6px; }
+      .phrase-overlay {
+        left: 6px;
+        right: 6px;
+        bottom: 5px;
+        padding: 4px 8px;
+        font-size: 17px;
+        border-radius: 11px;
       }
       .chip {
-        font-size: 16px;
-        padding: 6px 12px;
+        font-size: 15px;
+        padding: 5px 12px;
       }
-      .text-input { padding: 10px 42px 10px 14px; }
+      .text-input {
+        padding: 9px 38px 9px 12px;
+        font-size: 17px;
+      }
+      .undo-step-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+      }
     }
 
     @keyframes popIn {
@@ -660,12 +691,12 @@
     .toast {
       position: fixed;
       left: 50%;
-      bottom: 86px;
+      bottom: 76px;
       transform: translateX(-50%) translateY(6px);
       background: rgba(24, 28, 32, 0.94);
       color: #FFFFFF;
-      padding: 10px 16px;
-      border-radius: 14px;
+      padding: 9px 15px;
+      border-radius: 12px;
       font-size: 14px;
       font-weight: 500;
       opacity: 0;
@@ -680,7 +711,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Экран настроек (всегда чистый светлый для удобства) */
+    /* Настройки */
     .modal {
       position: fixed;
       inset: 0;
@@ -739,7 +770,6 @@
       margin: 0 0 8px 4px;
     }
 
-    /* Выбор темы оформления */
     .theme-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -760,7 +790,6 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.1s ease;
     }
 
     .theme-option.active {
@@ -1049,7 +1078,7 @@
           <span>Отправить</span>
         </button>
         <button class="settings-btn" id="openSettingsBtn" type="button" aria-label="Настройки">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
         </button>
       </div>
     </div>
@@ -1057,26 +1086,26 @@
     <div class="stage" id="stage">
       <div class="progress-dots" id="progressDots"></div>
 
+      <div class="sound-badge" id="soundBadge" aria-hidden="true">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+      </div>
+
       <img class="stage-img" id="imgA" alt="" />
       <img class="stage-img" id="imgB" alt="" />
 
       <div class="stage-placeholder" id="placeholder">
         <div class="placeholder-art">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
         </div>
         <div id="placeholderText">
           Напиши первое слово или выбери карточку ниже.
         </div>
       </div>
 
-      <div class="sound-badge" id="soundBadge" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-      </div>
+      <div class="phrase-overlay" id="phraseDisplay"></div>
     </div>
 
-    <div class="phrase-display" id="phraseDisplay"></div>
-
-    <div class="chips-bar" id="chipsBar"></div>
+    <div class="chips-bar hidden" id="chipsBar"></div>
 
     <div class="input-row">
       <div class="input-wrap">
@@ -1089,10 +1118,13 @@
           autocorrect="off"
           spellcheck="false"
         />
-        <button class="clear-btn" id="clearBtn" type="button" aria-label="Очистить">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        <button class="clear-btn" id="clearBtn" type="button" aria-label="Очистить всё">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
+      <button class="undo-step-btn hidden" id="undoStepBtn" type="button" aria-label="Убрать последнее слово" title="Убрать последнее слово">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
+      </button>
     </div>
   </div>
 
@@ -1520,6 +1552,7 @@
     const chipsBar = document.getElementById('chipsBar');
     const textInput = document.getElementById('textInput');
     const clearBtn = document.getElementById('clearBtn');
+    const undoStepBtn = document.getElementById('undoStepBtn');
     const stage = document.getElementById('stage');
     const shareBtn = document.getElementById('shareBtn');
     const toastEl = document.getElementById('toast');
@@ -1631,7 +1664,10 @@
 
     function renderPhraseDisplay(match) {
       phraseDisplay.innerHTML = '';
-      if (!match) return;
+      if (!match) {
+        phraseDisplay.classList.remove('visible');
+        return;
+      }
       const words = splitWords(match.step.phrase);
       const prevCount = match.stepIndex > 0
         ? splitWords(match.chain.steps[match.stepIndex - 1].phrase).length
@@ -1643,15 +1679,15 @@
         span.textContent = word;
         phraseDisplay.appendChild(span);
       });
+      phraseDisplay.classList.add('visible');
     }
 
     function renderChips(rawText, match) {
+      chipsBar.innerHTML = '';
       if (!state.settings.chips) {
         chipsBar.classList.add('hidden');
         return;
       }
-      chipsBar.classList.remove('hidden');
-      chipsBar.innerHTML = '';
 
       const inputNorm = normalize(rawText);
       const inputTokens = inputNorm ? inputNorm.split(' ') : [];
@@ -1687,6 +1723,13 @@
         }
       }
 
+      // Если подсказок нет — полностью скрываем полосу, отдавая всё место картинке
+      if (suggestions.size === 0) {
+        chipsBar.classList.add('hidden');
+        return;
+      }
+
+      chipsBar.classList.remove('hidden');
       suggestions.forEach((label) => {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1699,29 +1742,27 @@
         });
         chipsBar.appendChild(btn);
       });
-
-      if (inputTokens.length > 0) {
-        const undoBtn = document.createElement('button');
-        undoBtn.type = 'button';
-        undoBtn.className = 'chip undo';
-        undoBtn.innerHTML =
-          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>' +
-          '<span>Назад</span>';
-        undoBtn.addEventListener('click', () => {
-          if (match && typedTail === '') {
-            textInput.value = match.stepIndex > 0
-              ? match.chain.steps[match.stepIndex - 1].phrase + ' '
-              : '';
-          } else {
-            const words = splitWords(textInput.value);
-            words.pop();
-            textInput.value = words.length ? words.join(' ') + ' ' : '';
-          }
-          handleInputChange(false);
-        });
-        chipsBar.appendChild(undoBtn);
-      }
     }
+
+    // Компактная кнопка отката на один шаг справа от поля ввода
+    undoStepBtn.addEventListener('click', () => {
+      const raw = textInput.value;
+      const inputNorm = normalize(raw);
+      const inputTokens = inputNorm ? inputNorm.split(' ') : [];
+      const baseCount = currentMatch ? currentMatch.wordCount : 0;
+      const typedTail = inputTokens.slice(baseCount).join(' ');
+
+      if (currentMatch && typedTail === '') {
+        textInput.value = currentMatch.stepIndex > 0
+          ? currentMatch.chain.steps[currentMatch.stepIndex - 1].phrase + ' '
+          : '';
+      } else {
+        const words = splitWords(raw);
+        words.pop();
+        textInput.value = words.length ? words.join(' ') + ' ' : '';
+      }
+      handleInputChange(false);
+    });
 
     // --- Отправка ---
     function dataURLtoFile(dataUrl, filename) {
@@ -1764,7 +1805,10 @@
 
     function handleInputChange(allowAudio = true) {
       const raw = textInput.value;
+      const hasText = raw.trim().length > 0;
       clearBtn.classList.toggle('visible', raw.length > 0);
+      undoStepBtn.classList.toggle('hidden', !hasText);
+
       const match = findBestMatch(raw);
       currentMatch = match;
 
@@ -1817,7 +1861,7 @@
       }
     });
 
-    // --- Переключение тем в настройках ---
+    // --- Переключение тем ---
     themeGrid.addEventListener('click', async (e) => {
       const btn = e.target.closest('.theme-option');
       if (!btn) return;
