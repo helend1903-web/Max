@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="nordic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Живые фразы" />
+  <meta name="theme-color" id="themeColorMeta" content="#253840" />
+  <title>Живые фразы</title>
+  <style>
+    :root {
+      --app-height: 100dvh;
+      --font-round: ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+      /* Базовые токены (Скандинавская студия — по умолчанию) */
+      --bg-top: #263A42;
+      --bg-bottom: #1B2B32;
+      --bg-pattern: none;
+      --bg-pattern-size: auto;
+
+      --topbar-text: #EBE5D9;
+      --brand-dot: #DF7E4C;
+      --brand-dot-ring: rgba(223, 126, 76, 0.28);
+
+      --settings-bg: rgba(255, 255, 255, 0.1);
+      --settings-border: rgba(255, 255, 255, 0.2);
+      --settings-color: #E2DBD0;
+
+      --card: #FFFEFA;
+      --card-border: #D9D0C0;
+      --card-radius: 24px;
+      --card-shadow: 0 14px 32px rgba(8, 17, 21, 0.34), 0 3px 8px rgba(8, 17, 21, 0.18);
+
+      --phrase-text: #F5F0E6;
+      --highlight-bg: #F3C669;
+      --highlight-edge: #C99535;
+      --highlight-text: #2D2006;
+
+      --chip-bg: #F6F1E7;
+      --chip-border: #D7CEBE;
+      --chip-edge: #B6AB98;
+      --chip-text: #1F343C;
+      --chip-active-bg: #EAE2D3;
+      --chip-radius: 15px;
+
+      --undo-bg: rgba(255, 255, 255, 0.1);
+      --undo-border: rgba(255, 255, 255, 0.2);
+      --undo-edge: rgba(0, 0, 0, 0.3);
+      --undo-text: #D7E1E4;
+
+      --share-bg: #D46F43;
+      --share-edge: #9E4A26;
+
+      --input-bg: #FFFEFA;
+      --input-border: rgba(255, 255, 255, 0.25);
+      --input-text: #222B2E;
+      --input-placeholder: #999388;
+      --input-focus: #EBB857;
+      --clear-bg: #EAE3D6;
+      --clear-color: #6B6459;
+
+      --dot-idle: #DDD5C7;
+      --dot-filled: #3B827B;
+      --dot-current: #D46F43;
+      --sound-color: #2E6F78;
+
+      /* Светлая палитра экрана настроек */
+      --modal-bg: #F5F1E8;
+      --modal-card: #FFFEFA;
+      --modal-border: #E2DACB;
+      --modal-text: #272522;
+      --modal-muted: #7F776B;
+      --modal-accent: #2F6E7A;
+      --modal-accent-soft: #E8F2F4;
+      --modal-accent-edge: #BDD8DD;
+      --modal-success: #3E7D5C;
+      --modal-danger: #C24E4A;
+      --modal-danger-soft: #FDEEEC;
+    }
+
+    /* Тема 2: Полевой дневник (Приключение) */
+    :root[data-theme="journal"] {
+      --bg-top: #D8E1D4;
+      --bg-bottom: #C3D0BF;
+      --bg-pattern: radial-gradient(rgba(40, 66, 52, 0.13) 1.2px, transparent 1.2px);
+      --bg-pattern-size: 18px 18px;
+
+      --topbar-text: #24392E;
+      --brand-dot: #C46838;
+      --brand-dot-ring: rgba(196, 104, 56, 0.24);
+
+      --settings-bg: rgba(255, 253, 247, 0.78);
+      --settings-border: #A8BAA4;
+      --settings-color: #354D40;
+
+      --card: #FFFDF7;
+      --card-border: #92A88F;
+      --card-radius: 18px;
+      --card-shadow: 0 10px 24px rgba(34, 56, 44, 0.14), 0 2px 5px rgba(34, 56, 44, 0.08);
+
+      --phrase-text: #1F3329;
+      --highlight-bg: #F6D47E;
+      --highlight-edge: #CFA03B;
+      --highlight-text: #362505;
+
+      --chip-bg: #FFFDF7;
+      --chip-border: #8FA893;
+      --chip-edge: #6F8974;
+      --chip-text: #223A2E;
+      --chip-active-bg: #ECF2EA;
+      --chip-radius: 11px;
+
+      --undo-bg: #E5DFCE;
+      --undo-border: #C5BCA6;
+      --undo-edge: #A69C86;
+      --undo-text: #4F493C;
+
+      --share-bg: #2F684D;
+      --share-edge: #1E4935;
+
+      --input-bg: #FFFDF7;
+      --input-border: #9BB098;
+      --input-text: #1F3329;
+      --input-placeholder: #839482;
+      --input-focus: #2F684D;
+      --clear-bg: #E8E3D5;
+      --clear-color: #5C594F;
+
+      --dot-idle: #D6DDD2;
+      --dot-filled: #3B775A;
+      --dot-current: #C46838;
+      --sound-color: #2F684D;
+    }
+
+    /* Тема 3: Тёмный зал (вечерний) */
+    :root[data-theme="cinema"] {
+      --bg-top: #1C2026;
+      --bg-bottom: #121519;
+      --bg-pattern: none;
+      --bg-pattern-size: auto;
+
+      --topbar-text: #D7D4CD;
+      --brand-dot: #E5AA4D;
+      --brand-dot-ring: rgba(229, 170, 77, 0.25);
+
+      --settings-bg: rgba(255, 255, 255, 0.07);
+      --settings-border: rgba(255, 255, 255, 0.14);
+      --settings-color: #B8BEC8;
+
+      --card: #FFFEFA;
+      --card-border: #343B46;
+      --card-radius: 22px;
+      --card-shadow: 0 18px 42px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+      --phrase-text: #F2EFE9;
+      --highlight-bg: #F0BC5B;
+      --highlight-edge: #B9872C;
+      --highlight-text: #271B04;
+
+      --chip-bg: #27303A;
+      --chip-border: #3B4957;
+      --chip-edge: #13181E;
+      --chip-text: #E9F0F5;
+      --chip-active-bg: #323E4B;
+      --chip-radius: 14px;
+
+      --undo-bg: #23262C;
+      --undo-border: #343942;
+      --undo-edge: #111317;
+      --undo-text: #9BA3B0;
+
+      --share-bg: #3A8069;
+      --share-edge: #245746;
+
+      --input-bg: #242931;
+      --input-border: #38404C;
+      --input-text: #F4F1EA;
+      --input-placeholder: #7D8694;
+      --input-focus: #E5AA4D;
+      --clear-bg: #343B46;
+      --clear-color: #B8C0CC;
+
+      --dot-idle: #DBD6CC;
+      --dot-filled: #3A8069;
+      --dot-current: #D89431;
+      --sound-color: #2B5E69;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: var(--app-height);
+      background-color: var(--bg-bottom);
+      background-image: var(--bg-pattern), linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background-size: var(--bg-pattern-size), 100% 100%;
+      color: var(--phrase-text);
+      font-family: var(--font-round);
+      overflow: hidden;
+      overscroll-behavior: none;
+      transition: background-color 0.25s ease;
+    }
+
+    button {
+      font-family: var(--font-round);
+      touch-action: manipulation;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: var(--app-height);
+      max-width: 660px;
+      margin: 0 auto;
+      padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)) 14px;
+      gap: 10px;
+    }
+
+    /* Верхняя панель */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      min-height: 36px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--topbar-text);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--brand-dot);
+      box-shadow: 0 0 0 3px var(--brand-dot-ring);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--share-bg);
+      border: none;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 13px;
+      box-shadow: 0 3px 0 var(--share-edge);
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      animation: popIn 0.22s ease;
+    }
+
+    .share-btn.hidden {
+      display: none;
+    }
+
+    .share-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--share-edge);
+    }
+
+    .settings-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      background: var(--settings-bg);
+      border: 1.5px solid var(--settings-border);
+      color: var(--settings-color);
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .settings-btn:active {
+      opacity: 0.78;
+    }
+
+    /* Центральная карточка */
+    .stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 130px;
+      background: var(--card);
+      border: 2px solid var(--card-border);
+      border-radius: var(--card-radius);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Внутренняя тонкая рамка для темы Полевой дневник */
+    :root[data-theme="journal"] .stage::after {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border: 1px dashed rgba(130, 152, 126, 0.45);
+      border-radius: 12px;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .stage-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      padding: 14px;
+      opacity: 0;
+      transform: scale(0.985);
+      transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .stage-img.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .progress-dots {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 5;
+      display: flex;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 254, 250, 0.9);
+      border: 1px solid rgba(215, 206, 190, 0.9);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .progress-dots.visible {
+      opacity: 1;
+    }
+
+    .p-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--dot-idle);
+      transition: background 0.25s ease, transform 0.25s ease;
+    }
+
+    .p-dot.filled {
+      background: var(--dot-filled);
+    }
+
+    .p-dot.current {
+      background: var(--dot-current);
+      transform: scale(1.22);
+    }
+
+    .sound-badge {
+      position: absolute;
+      right: 13px;
+      bottom: 13px;
+      z-index: 5;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 254, 250, 0.94);
+      border: 1.5px solid #DFD7C8;
+      color: var(--sound-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(40, 35, 25, 0.1);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .sound-badge.visible {
+      opacity: 1;
+    }
+
+    .sound-badge.speaking {
+      background: var(--highlight-bg);
+      border-color: var(--highlight-edge);
+      color: var(--highlight-text);
+      animation: softPulse 0.9s ease-in-out infinite;
+    }
+
+    .stage-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      color: #7D7468;
+      padding: 24px;
+      font-size: 16px;
+      line-height: 1.45;
+      max-width: 310px;
+      transition: opacity 0.2s ease;
+    }
+
+    .stage-placeholder.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .placeholder-art {
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: #F1EAE0;
+      color: #8A7F6E;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Плашка фразы */
+    .phrase-display {
+      flex-shrink: 0;
+      min-height: 46px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 8px;
+      padding: 6px 10px;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+
+    .phrase-word {
+      padding: 3px 8px;
+      border-radius: 10px;
+      color: var(--phrase-text);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .phrase-word.active {
+      background: var(--highlight-bg);
+      color: var(--highlight-text);
+      box-shadow: inset 0 -2px 0 var(--highlight-edge);
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Плитки-подсказки */
+    .chips-bar {
+      flex-shrink: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      padding: 2px 0;
+    }
+
+    .chips-bar.hidden {
+      display: none;
+    }
+
+    .chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--chip-bg);
+      border: 1.5px solid var(--chip-border);
+      color: var(--chip-text);
+      font-size: 17px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: var(--chip-radius);
+      box-shadow: 0 3px 0 var(--chip-edge);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+
+    .chip:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--chip-edge);
+      background: var(--chip-active-bg);
+    }
+
+    /* Цветные бирки с «отверстием» для темы Полевой дневник */
+    :root[data-theme="journal"] .chip:not(.undo)::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.35;
+      flex-shrink: 0;
+    }
+
+    :root[data-theme="journal"] .chip:not(.undo):nth-child(3n+1) {
+      background: #F4F8F2;
+      border-color: #8CA891;
+      box-shadow: 0 3px 0 #6D8A72;
+      color: #213B2D;
+    }
+
+    :root[data-theme="journal"] .chip:not(.undo):nth-child(3n+2) {
+      background: #FCF6E7;
+      border-color: #D4B577;
+      box-shadow: 0 3px 0 #B39354;
+      color: #4A3512;
+    }
+
+    :root[data-theme="journal"] .chip:not(.undo):nth-child(3n+3) {
+      background: #EDF3F6;
+      border-color: #8EAEC0;
+      box-shadow: 0 3px 0 #6D8EA0;
+      color: #213C4B;
+    }
+
+    .chip.undo {
+      background: var(--undo-bg);
+      border-color: var(--undo-border);
+      color: var(--undo-text);
+      box-shadow: 0 3px 0 var(--undo-edge);
+      font-size: 15px;
+      padding: 9px 13px;
+    }
+
+    .chip.undo:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--undo-edge);
+    }
+
+    /* Поле ввода */
+    .input-row {
+      flex-shrink: 0;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input {
+      width: 100%;
+      font-family: var(--font-round);
+      font-size: 19px;
+      font-weight: 500;
+      padding: 13px 46px 13px 16px;
+      border-radius: 17px;
+      border: 2px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--input-text);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      outline: none;
+      -webkit-appearance: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .text-input::placeholder {
+      color: var(--input-placeholder);
+    }
+
+    .text-input:focus {
+      border-color: var(--input-focus);
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--clear-bg);
+      color: var(--clear-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .clear-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (max-height: 540px) {
+      .app {
+        gap: 6px;
+        padding-top: 6px;
+        padding-bottom: 8px;
+      }
+      .topbar { min-height: 30px; }
+      .stage { border-radius: 18px; }
+      .phrase-display {
+        min-height: 34px;
+        font-size: 20px;
+        padding: 2px 6px;
+      }
+      .chip {
+        font-size: 16px;
+        padding: 6px 12px;
+      }
+      .text-input { padding: 10px 42px 10px 14px; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 86px;
+      transform: translateX(-50%) translateY(6px);
+      background: rgba(24, 28, 32, 0.94);
+      color: #FFFFFF;
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Экран настроек (всегда чистый светлый для удобства) */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-bg);
+      color: var(--modal-text);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal.open {
+      display: flex;
+    }
+
+    .modal-inner {
+      width: 100%;
+      max-width: 660px;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom)) 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--modal-border);
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .btn-primary {
+      background: var(--modal-accent);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--modal-muted);
+      margin: 0 0 8px 4px;
+    }
+
+    /* Выбор темы оформления */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .theme-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 8px;
+      border-radius: 14px;
+      border: 2px solid var(--modal-border);
+      background: var(--modal-card);
+      color: var(--modal-text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .theme-option.active {
+      border-color: var(--modal-accent);
+      background: var(--modal-accent-soft);
+    }
+
+    .theme-swatch {
+      width: 100%;
+      height: 30px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .sw-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .sw-nordic { background: linear-gradient(135deg, #263A42, #1B2B32); }
+    .sw-journal { background: linear-gradient(135deg, #D8E1D4, #C3D0BF); }
+    .sw-cinema { background: linear-gradient(135deg, #1C2026, #121519); }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 16px;
+      background: var(--modal-card);
+      border: 1.5px solid var(--modal-border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .toggle-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 15px;
+      font-size: 15px;
+      font-weight: 500;
+      border-bottom: 1px solid #EFEAE0;
+      cursor: pointer;
+    }
+
+    .toggle-item:last-child { border-bottom: none; }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #D9D0C2;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+    }
+
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.16);
+      transition: transform 0.2s ease;
+    }
+
+    .switch input:checked + .slider {
+      background: var(--modal-success);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(18px);
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--modal-muted);
+      line-height: 1.5;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      background: rgba(255, 254, 250, 0.72);
+      border-radius: 14px;
+      border: 1px solid var(--modal-border);
+    }
+
+    .add-chain-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .add-chain-box input {
+      flex: 1;
+      font-family: var(--font-round);
+      font-size: 16px;
+      padding: 11px 14px;
+      border: 1.5px solid var(--modal-border);
+      border-radius: 13px;
+      background: var(--modal-card);
+      color: var(--modal-text);
+      outline: none;
+    }
+
+    .add-chain-box input:focus {
+      border-color: var(--modal-accent);
+    }
+
+    .chain-card {
+      background: var(--modal-card);
+      border: 1.5px solid var(--modal-border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(70, 60, 45, 0.05);
+    }
+
+    .chain-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .chain-title {
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .step-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 11px 0;
+      border-top: 1px solid #F1EAE0;
+    }
+
+    .step-thumb-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .step-num {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--modal-accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-thumb {
+      width: 62px;
+      height: 62px;
+      border-radius: 13px;
+      border: 1.5px dashed #D3C8B5;
+      background: var(--modal-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--modal-muted);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .step-thumb.filled {
+      border-style: solid;
+      border-color: var(--modal-border);
+    }
+
+    .step-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .step-fields {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .step-phrase-input {
+      width: 100%;
+      font-family: var(--font-round);
+      font-size: 15px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border: 1.5px solid #E7DFD1;
+      border-radius: 10px;
+      background: #FAF7F0;
+      color: var(--modal-text);
+      outline: none;
+    }
+
+    .step-phrase-input:focus {
+      border-color: var(--modal-accent);
+      background: #FFFFFF;
+    }
+
+    .step-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .action-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1.5px solid var(--modal-border);
+      background: var(--modal-card);
+      color: var(--modal-text);
+    }
+
+    .action-pill input[type="file"] {
+      display: none;
+    }
+
+    .action-pill.photo {
+      background: var(--modal-accent-soft);
+      color: #21535D;
+      border-color: var(--modal-accent-edge);
+    }
+
+    .action-pill.has-audio {
+      background: #E8F4ED;
+      color: #276143;
+      border-color: #BEDCC9;
+    }
+
+    .action-pill.danger {
+      background: var(--modal-danger-soft);
+      color: var(--modal-danger);
+      border-color: #F0C7C5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Живые фразы</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="share-btn hidden" id="shareBtn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          <span>Отправить</span>
+        </button>
+        <button class="settings-btn" id="openSettingsBtn" type="button" aria-label="Настройки">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="progress-dots" id="progressDots"></div>
+
+      <img class="stage-img" id="imgA" alt="" />
+      <img class="stage-img" id="imgB" alt="" />
+
+      <div class="stage-placeholder" id="placeholder">
+        <div class="placeholder-art">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+        </div>
+        <div id="placeholderText">
+          Напиши первое слово или выбери карточку ниже.
+        </div>
+      </div>
+
+      <div class="sound-badge" id="soundBadge" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+      </div>
+    </div>
+
+    <div class="phrase-display" id="phraseDisplay"></div>
+
+    <div class="chips-bar" id="chipsBar"></div>
+
+    <div class="input-row">
+      <div class="input-wrap">
+        <input
+          type="text"
+          id="textInput"
+          class="text-input"
+          placeholder="Напиши слово..."
+          autocomplete="off"
+          autocorrect="off"
+          spellcheck="false"
+        />
+        <button class="clear-btn" id="clearBtn" type="button" aria-label="Очистить">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal" id="settingsModal">
+    <div class="modal-inner">
+      <div class="modal-header">
+        <h2 class="modal-title">Настройки</h2>
+        <button class="btn-primary" id="closeSettingsBtn" type="button">Готово</button>
+      </div>
+
+      <div class="section-label">Тема оформления</div>
+      <div class="theme-grid" id="themeGrid">
+        <button type="button" class="theme-option" data-theme-choice="nordic">
+          <div class="theme-swatch sw-nordic">
+            <span class="sw-dot" style="background:#FFFEFA;"></span>
+            <span class="sw-dot" style="background:#DF7E4C;"></span>
+            <span class="sw-dot" style="background:#F3C669;"></span>
+          </div>
+          <span>Скандинавская</span>
+        </button>
+        <button type="button" class="theme-option" data-theme-choice="journal">
+          <div class="theme-swatch sw-journal">
+            <span class="sw-dot" style="background:#FFFDF7;"></span>
+            <span class="sw-dot" style="background:#2F684D;"></span>
+            <span class="sw-dot" style="background:#C46838;"></span>
+          </div>
+          <span>Дневник</span>
+        </button>
+        <button type="button" class="theme-option" data-theme-choice="cinema">
+          <div class="theme-swatch sw-cinema">
+            <span class="sw-dot" style="background:#FFFEFA;"></span>
+            <span class="sw-dot" style="background:#3A8069;"></span>
+            <span class="sw-dot" style="background:#F0BC5B;"></span>
+          </div>
+          <span>Тёмный зал</span>
+        </button>
+      </div>
+
+      <div class="section-label">Параметры</div>
+      <div class="toggle-list">
+        <label class="toggle-item">
+          <span>Озвучка (загруженные аудиофайлы)</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleVoice" checked />
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-item">
+          <span>Резервный автоголос, если звук не загружен</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleFallbackTTS" />
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-item">
+          <span>Кнопки-подсказки слов</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleChips" checked />
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-item">
+          <span>Кнопка «Отправить»</span>
+          <span class="switch">
+            <input type="checkbox" id="toggleShare" checked />
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="note">
+        Предлоги и частицы («на», «в», «под», «не» и др.) склеиваются со следующим словом автоматически. К каждому шагу можно загрузить короткий файл озвучки (.mp3, .wav, .m4a) только с новым словом — при нажатии на картинку они проиграются подряд в целую фразу.
+      </div>
+
+      <div class="section-label">Фразы и шаги</div>
+      <div class="add-chain-box">
+        <input type="text" id="newPhraseInput" placeholder="Новая фраза: например, Джису спит на диване" />
+        <button class="btn-primary" id="addChainBtn" type="button">Добавить</button>
+      </div>
+
+      <div id="chainsContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Высота окна с учётом клавиатуры iPhone ---
+    function syncViewportHeight() {
+      const h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      document.documentElement.style.setProperty('--app-height', h + 'px');
+      window.scrollTo(0, 0);
+    }
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncViewportHeight);
+      window.visualViewport.addEventListener('scroll', syncViewportHeight);
+    }
+    window.addEventListener('resize', syncViewportHeight);
+    syncViewportHeight();
+
+    // --- IndexedDB ---
+    const DB_NAME = 'LivePhrasesDB_v2';
+    const STORE_NAME = 'state';
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function loadStateFromDB() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get('appData');
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveStateToDB(data) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(data, 'appData');
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // --- Темы ---
+    const THEME_META_COLORS = {
+      nordic: '#263A42',
+      journal: '#D8E1D4',
+      cinema: '#1C2026'
+    };
+
+    function applyTheme(themeName) {
+      const valid = THEME_META_COLORS[themeName] ? themeName : 'nordic';
+      document.documentElement.setAttribute('data-theme', valid);
+      const meta = document.getElementById('themeColorMeta');
+      if (meta) meta.setAttribute('content', THEME_META_COLORS[valid]);
+      document.querySelectorAll('.theme-option').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.themeChoice === valid);
+      });
+    }
+
+    // --- Автосклейка предлогов и частиц ---
+    const GLUE_WORDS = new Set([
+      'в', 'во', 'на', 'с', 'со', 'к', 'ко', 'у', 'о', 'об', 'обо',
+      'от', 'ото', 'до', 'за', 'из', 'изо', 'по', 'под', 'подо',
+      'над', 'надо', 'при', 'про', 'без', 'безо', 'для', 'через',
+      'перед', 'передо', 'между', 'после', 'около', 'вокруг',
+      'не', 'ни', 'и', 'а', 'но'
+    ]);
+
+    function normalize(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/ё/g, 'е')
+        .replace(/[^a-zа-я0-9\s]/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function splitWords(str) {
+      const clean = (str || '').trim().replace(/\s+/g, ' ');
+      return clean ? clean.split(' ') : [];
+    }
+
+    function makeStepsFromPhrase(fullPhrase) {
+      const words = splitWords(fullPhrase);
+      const steps = [];
+      let acc = [];
+      let pending = [];
+
+      for (let i = 0; i < words.length; i++) {
+        const w = words[i];
+        const wn = normalize(w);
+        if (GLUE_WORDS.has(wn) && i < words.length - 1) {
+          pending.push(w);
+        } else {
+          acc = acc.concat(pending, [w]);
+          pending = [];
+          steps.push({
+            id: 's_' + Math.random().toString(36).slice(2, 10),
+            phrase: acc.join(' '),
+            image: '',
+            audio: ''
+          });
+        }
+      }
+      if (pending.length > 0) {
+        acc = acc.concat(pending);
+        steps.push({
+          id: 's_' + Math.random().toString(36).slice(2, 10),
+          phrase: acc.join(' '),
+          image: '',
+          audio: ''
+        });
+      }
+      return steps;
+    }
+
+    // --- Левенштейн ---
+    function levenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (m === 0) return n;
+      if (n === 0) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function wordMatches(typed, target, isFinishedWord) {
+      if (typed === target) return true;
+      const tLen = target.length;
+      if (tLen <= 3) return false;
+      const maxDist = tLen >= 7 ? 2 : 1;
+      if (!isFinishedWord && typed.length < tLen) return false;
+      if (Math.abs(typed.length - tLen) > maxDist) return false;
+      return levenshtein(typed, target) <= maxDist;
+    }
+
+    function sequenceMatches(inputTokens, stepTokens, hasTrailingSpace) {
+      if (inputTokens.length < stepTokens.length) return false;
+      for (let i = 0; i < stepTokens.length; i++) {
+        const isLastTyped = (i === inputTokens.length - 1);
+        const isFinished = !isLastTyped || hasTrailingSpace;
+        if (!wordMatches(inputTokens[i], stepTokens[i], isFinished)) return false;
+      }
+      return true;
+    }
+
+    function prefixFuzzyStarts(typedTail, targetChunkNorm) {
+      if (!typedTail) return true;
+      if (targetChunkNorm.startsWith(typedTail)) return true;
+      if (typedTail.length >= 3 && typedTail.length <= targetChunkNorm.length + 1) {
+        const slice = targetChunkNorm.slice(0, typedTail.length);
+        const maxDist = typedTail.length >= 6 ? 2 : 1;
+        return levenshtein(typedTail, slice) <= maxDist;
+      }
+      return false;
+    }
+
+    // --- Сжатие фото и чтение аудио ---
+    function compressImage(file, maxSide = 1024, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = reject;
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxSide || height > maxSide) {
+              if (width > height) {
+                height = Math.round((height * maxSide) / width);
+                width = maxSide;
+              } else {
+                width = Math.round((width * maxSide) / height);
+                height = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFEFA';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // --- Аудиоплеер ---
+    const audioPlayer = new Audio();
+    audioPlayer.playsInline = true;
+    let audioQueue = [];
+
+    function setSpeakingVisual(active) {
+      soundBadge.classList.toggle('speaking', active);
+    }
+
+    function stopAllAudio() {
+      audioQueue = [];
+      audioPlayer.onended = null;
+      audioPlayer.onerror = null;
+      setSpeakingVisual(false);
+      try {
+        audioPlayer.pause();
+        audioPlayer.currentTime = 0;
+      } catch (e) {}
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function playAudioList(urls) {
+      stopAllAudio();
+      audioQueue = urls.filter(Boolean);
+      if (audioQueue.length === 0) return false;
+
+      const playNext = () => {
+        if (audioQueue.length === 0) {
+          setSpeakingVisual(false);
+          return;
+        }
+        const src = audioQueue.shift();
+        audioPlayer.src = src;
+        audioPlayer.onended = playNext;
+        audioPlayer.onerror = playNext;
+        setSpeakingVisual(true);
+        audioPlayer.play().catch(() => setSpeakingVisual(false));
+      };
+      playNext();
+      return true;
+    }
+
+    let ruVoice = null;
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      ruVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('ru')) || null;
+    }
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakFallbackTTS(text) {
+      if (!state.settings.fallbackTTS || !text || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'ru-RU';
+        u.rate = 0.88;
+        if (ruVoice) u.voice = ruVoice;
+        u.onstart = () => setSpeakingVisual(true);
+        u.onend = () => setSpeakingVisual(false);
+        u.onerror = () => setSpeakingVisual(false);
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function playStepAudio(step, addedText) {
+      if (state.settings.voice && step.audio) {
+        playAudioList([step.audio]);
+      } else if (state.settings.fallbackTTS) {
+        speakFallbackTTS(addedText);
+      }
+    }
+
+    function playCurrentPhraseAudio(match) {
+      if (!match) return;
+      if (state.settings.voice) {
+        const recordedClips = [];
+        for (let i = 0; i <= match.stepIndex; i++) {
+          if (match.chain.steps[i].audio) recordedClips.push(match.chain.steps[i].audio);
+        }
+        if (recordedClips.length > 0) {
+          playAudioList(recordedClips);
+          return;
+        }
+      }
+      if (state.settings.fallbackTTS) {
+        speakFallbackTTS(match.step.phrase);
+      }
+    }
+
+    // --- Состояние ---
+    let state = {
+      settings: {
+        theme: 'nordic',
+        voice: true,
+        fallbackTTS: false,
+        chips: true,
+        share: true
+      },
+      chains: [
+        {
+          id: 'c_default',
+          title: 'Папа купи банановое молоко',
+          steps: makeStepsFromPhrase('Папа купи банановое молоко')
+        }
+      ]
+    };
+
+    // --- DOM ---
+    const imgA = document.getElementById('imgA');
+    const imgB = document.getElementById('imgB');
+    const placeholder = document.getElementById('placeholder');
+    const placeholderText = document.getElementById('placeholderText');
+    const progressDots = document.getElementById('progressDots');
+    const soundBadge = document.getElementById('soundBadge');
+    const phraseDisplay = document.getElementById('phraseDisplay');
+    const chipsBar = document.getElementById('chipsBar');
+    const textInput = document.getElementById('textInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const stage = document.getElementById('stage');
+    const shareBtn = document.getElementById('shareBtn');
+    const toastEl = document.getElementById('toast');
+
+    const settingsModal = document.getElementById('settingsModal');
+    const openSettingsBtn = document.getElementById('openSettingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const themeGrid = document.getElementById('themeGrid');
+    const toggleVoice = document.getElementById('toggleVoice');
+    const toggleFallbackTTS = document.getElementById('toggleFallbackTTS');
+    const toggleChips = document.getElementById('toggleChips');
+    const toggleShare = document.getElementById('toggleShare');
+    const newPhraseInput = document.getElementById('newPhraseInput');
+    const addChainBtn = document.getElementById('addChainBtn');
+    const chainsContainer = document.getElementById('chainsContainer');
+
+    let activeLayer = 'A';
+    let currentImageSrc = '';
+    let currentMatch = null;
+    let lastSpokenStepId = null;
+    let lastMatchedWordCount = 0;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function showImage(src, missingText) {
+      if (!src) {
+        imgA.classList.remove('visible');
+        imgB.classList.remove('visible');
+        currentImageSrc = '';
+        placeholderText.innerHTML = missingText || 'Напиши первое слово или выбери карточку ниже.';
+        placeholder.classList.remove('hidden');
+        return;
+      }
+
+      placeholder.classList.add('hidden');
+      if (src === currentImageSrc) return;
+      currentImageSrc = src;
+
+      const incoming = activeLayer === 'A' ? imgB : imgA;
+      const outgoing = activeLayer === 'A' ? imgA : imgB;
+      incoming.onload = () => {
+        incoming.classList.add('visible');
+        outgoing.classList.remove('visible');
+        activeLayer = activeLayer === 'A' ? 'B' : 'A';
+      };
+      incoming.src = src;
+    }
+
+    function renderProgressDots(match) {
+      progressDots.innerHTML = '';
+      if (!match || match.chain.steps.length <= 1) {
+        progressDots.classList.remove('visible');
+        return;
+      }
+      match.chain.steps.forEach((_, idx) => {
+        const dot = document.createElement('span');
+        let cls = 'p-dot';
+        if (idx < match.stepIndex) cls += ' filled';
+        else if (idx === match.stepIndex) cls += ' current';
+        dot.className = cls;
+        progressDots.appendChild(dot);
+      });
+      progressDots.classList.add('visible');
+    }
+
+    function hasAnyAudioForMatch(match) {
+      if (!match) return false;
+      if (state.settings.fallbackTTS) return true;
+      if (!state.settings.voice) return false;
+      for (let i = 0; i <= match.stepIndex; i++) {
+        if (match.chain.steps[i].audio) return true;
+      }
+      return false;
+    }
+
+    function findBestMatch(rawText) {
+      const hasTrailingSpace = /\s$/.test(rawText);
+      const inputNorm = normalize(rawText);
+      if (!inputNorm) return null;
+      const inputTokens = inputNorm.split(' ');
+
+      let best = null;
+      for (const chain of state.chains) {
+        for (let i = 0; i < chain.steps.length; i++) {
+          const step = chain.steps[i];
+          const stepNorm = normalize(step.phrase);
+          if (!stepNorm) continue;
+          const stepTokens = stepNorm.split(' ');
+
+          if (sequenceMatches(inputTokens, stepTokens, hasTrailingSpace)) {
+            const wc = stepTokens.length;
+            if (!best || wc > best.wordCount) {
+              const prevWords = i > 0 ? splitWords(chain.steps[i - 1].phrase).length : 0;
+              const curWords = splitWords(step.phrase);
+              const addedSegment = curWords.slice(prevWords).join(' ') || curWords[curWords.length - 1];
+              best = { chain, step, stepIndex: i, wordCount: wc, addedSegment };
+            }
+          }
+        }
+      }
+      return best;
+    }
+
+    function renderPhraseDisplay(match) {
+      phraseDisplay.innerHTML = '';
+      if (!match) return;
+      const words = splitWords(match.step.phrase);
+      const prevCount = match.stepIndex > 0
+        ? splitWords(match.chain.steps[match.stepIndex - 1].phrase).length
+        : 0;
+
+      words.forEach((word, idx) => {
+        const span = document.createElement('span');
+        span.className = 'phrase-word' + (idx >= prevCount ? ' active' : '');
+        span.textContent = word;
+        phraseDisplay.appendChild(span);
+      });
+    }
+
+    function renderChips(rawText, match) {
+      if (!state.settings.chips) {
+        chipsBar.classList.add('hidden');
+        return;
+      }
+      chipsBar.classList.remove('hidden');
+      chipsBar.innerHTML = '';
+
+      const inputNorm = normalize(rawText);
+      const inputTokens = inputNorm ? inputNorm.split(' ') : [];
+      const baseCount = match ? match.wordCount : 0;
+      const typedTail = inputTokens.slice(baseCount).join(' ');
+
+      const suggestions = new Map();
+
+      if (baseCount === 0) {
+        for (const chain of state.chains) {
+          if (chain.steps.length === 0) continue;
+          const firstPhrase = chain.steps[0].phrase.trim();
+          const firstNorm = normalize(firstPhrase);
+          if (firstNorm && prefixFuzzyStarts(typedTail, firstNorm) && !suggestions.has(firstNorm)) {
+            suggestions.set(firstNorm, firstPhrase);
+          }
+        }
+      } else {
+        const prefixTokens = inputTokens.slice(0, baseCount);
+        for (const chain of state.chains) {
+          for (let i = 0; i < chain.steps.length - 1; i++) {
+            const stepTokens = normalize(chain.steps[i].phrase).split(' ');
+            if (stepTokens.length === baseCount && sequenceMatches(prefixTokens, stepTokens, true)) {
+              const curWords = splitWords(chain.steps[i].phrase);
+              const nextWords = splitWords(chain.steps[i + 1].phrase);
+              const nextChunk = nextWords.slice(curWords.length).join(' ').trim();
+              const nextNorm = normalize(nextChunk);
+              if (nextNorm && prefixFuzzyStarts(typedTail, nextNorm) && !suggestions.has(nextNorm)) {
+                suggestions.set(nextNorm, nextChunk);
+              }
+            }
+          }
+        }
+      }
+
+      suggestions.forEach((label) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          const baseRawWords = splitWords(textInput.value).slice(0, baseCount);
+          textInput.value = baseRawWords.concat([label]).join(' ') + ' ';
+          handleInputChange(true);
+        });
+        chipsBar.appendChild(btn);
+      });
+
+      if (inputTokens.length > 0) {
+        const undoBtn = document.createElement('button');
+        undoBtn.type = 'button';
+        undoBtn.className = 'chip undo';
+        undoBtn.innerHTML =
+          '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>' +
+          '<span>Назад</span>';
+        undoBtn.addEventListener('click', () => {
+          if (match && typedTail === '') {
+            textInput.value = match.stepIndex > 0
+              ? match.chain.steps[match.stepIndex - 1].phrase + ' '
+              : '';
+          } else {
+            const words = splitWords(textInput.value);
+            words.pop();
+            textInput.value = words.length ? words.join(' ') + ' ' : '';
+          }
+          handleInputChange(false);
+        });
+        chipsBar.appendChild(undoBtn);
+      }
+    }
+
+    // --- Отправка ---
+    function dataURLtoFile(dataUrl, filename) {
+      const parts = dataUrl.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      const bstr = atob(parts[1]);
+      const u8 = new Uint8Array(bstr.length);
+      for (let i = 0; i < bstr.length; i++) u8[i] = bstr.charCodeAt(i);
+      return new File([u8], filename, { type: mime });
+    }
+
+    shareBtn.addEventListener('click', async () => {
+      const phrase = currentMatch ? currentMatch.step.phrase : textInput.value.trim();
+      if (!phrase) return;
+
+      const hasImg = Boolean(currentMatch && currentMatch.step.image);
+      try {
+        if (navigator.share) {
+          if (hasImg) {
+            const file = dataURLtoFile(currentMatch.step.image, 'phrase.jpg');
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({ text: phrase, files: [file] });
+              return;
+            }
+          }
+          await navigator.share({ text: phrase });
+          return;
+        }
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(phrase);
+          showToast('Фраза скопирована');
+        }
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Не удалось открыть меню отправки');
+        }
+      }
+    });
+
+    function handleInputChange(allowAudio = true) {
+      const raw = textInput.value;
+      clearBtn.classList.toggle('visible', raw.length > 0);
+      const match = findBestMatch(raw);
+      currentMatch = match;
+
+      if (!match) {
+        showImage('');
+        renderProgressDots(null);
+        renderPhraseDisplay(null);
+        renderChips(raw, null);
+        shareBtn.classList.add('hidden');
+        soundBadge.classList.remove('visible');
+        lastSpokenStepId = null;
+        lastMatchedWordCount = 0;
+        return;
+      }
+
+      if (match.step.image) {
+        showImage(match.step.image);
+      } else {
+        showImage('', `Шаг «${match.step.phrase}» готов.<br>Добавь картинку в настройках (значок шестерёнки справа вверху).`);
+      }
+
+      renderProgressDots(match);
+      renderPhraseDisplay(match);
+      renderChips(raw, match);
+
+      shareBtn.classList.toggle('hidden', !state.settings.share);
+      soundBadge.classList.toggle('visible', hasAnyAudioForMatch(match));
+
+      const isForwardStep = match.step.id !== lastSpokenStepId && match.wordCount > lastMatchedWordCount;
+      lastSpokenStepId = match.step.id;
+      lastMatchedWordCount = match.wordCount;
+
+      if (allowAudio && isForwardStep) {
+        playStepAudio(match.step, match.addedSegment);
+      }
+    }
+
+    textInput.addEventListener('input', () => handleInputChange(true));
+
+    clearBtn.addEventListener('click', () => {
+      stopAllAudio();
+      textInput.value = '';
+      handleInputChange(false);
+      textInput.focus();
+    });
+
+    stage.addEventListener('click', () => {
+      if (currentMatch) {
+        playCurrentPhraseAudio(currentMatch);
+      }
+    });
+
+    // --- Переключение тем в настройках ---
+    themeGrid.addEventListener('click', async (e) => {
+      const btn = e.target.closest('.theme-option');
+      if (!btn) return;
+      state.settings.theme = btn.dataset.themeChoice;
+      applyTheme(state.settings.theme);
+      await saveStateToDB(state);
+    });
+
+    // --- Настройки ---
+    function renderSettings() {
+      applyTheme(state.settings.theme);
+      toggleVoice.checked = state.settings.voice;
+      toggleFallbackTTS.checked = state.settings.fallbackTTS;
+      toggleChips.checked = state.settings.chips;
+      toggleShare.checked = state.settings.share;
+      chainsContainer.innerHTML = '';
+
+      state.chains.forEach((chain, chainIdx) => {
+        const card = document.createElement('div');
+        card.className = 'chain-card';
+
+        const header = document.createElement('div');
+        header.className = 'chain-card-header';
+
+        const title = document.createElement('div');
+        title.className = 'chain-title';
+        title.textContent = chain.title;
+
+        const delChainBtn = document.createElement('button');
+        delChainBtn.type = 'button';
+        delChainBtn.className = 'action-pill danger';
+        delChainBtn.textContent = 'Удалить';
+        delChainBtn.addEventListener('click', async () => {
+          state.chains.splice(chainIdx, 1);
+          await saveStateToDB(state);
+          renderSettings();
+          handleInputChange(false);
+        });
+
+        header.appendChild(title);
+        header.appendChild(delChainBtn);
+        card.appendChild(header);
+
+        chain.steps.forEach((step, stepIdx) => {
+          const row = document.createElement('div');
+          row.className = 'step-row';
+
+          const thumbWrap = document.createElement('div');
+          thumbWrap.className = 'step-thumb-wrap';
+
+          const num = document.createElement('span');
+          num.className = 'step-num';
+          num.textContent = String(stepIdx + 1);
+
+          const thumb = document.createElement('div');
+          thumb.className = 'step-thumb' + (step.image ? ' filled' : '');
+          if (step.image) {
+            const im = document.createElement('img');
+            im.src = step.image;
+            thumb.appendChild(im);
+          } else {
+            thumb.textContent = 'Нет фото';
+          }
+
+          thumbWrap.appendChild(thumb);
+          thumbWrap.appendChild(num);
+
+          const fields = document.createElement('div');
+          fields.className = 'step-fields';
+
+          const phraseInp = document.createElement('input');
+          phraseInp.type = 'text';
+          phraseInp.className = 'step-phrase-input';
+          phraseInp.value = step.phrase;
+          phraseInp.addEventListener('change', async () => {
+            step.phrase = phraseInp.value.trim();
+            await saveStateToDB(state);
+            handleInputChange(false);
+          });
+
+          const actions = document.createElement('div');
+          actions.className = 'step-actions';
+
+          const uploadLabel = document.createElement('label');
+          uploadLabel.className = 'action-pill photo';
+          uploadLabel.innerHTML =
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>' +
+            `<span>${step.image ? 'Заменить фото' : 'Фото'}</span>`;
+
+          const fileInput = document.createElement('input');
+          fileInput.type = 'file';
+          fileInput.accept = 'image/*';
+          fileInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+              step.image = await compressImage(file);
+              await saveStateToDB(state);
+              renderSettings();
+              handleInputChange(false);
+            } catch (err) {
+              showToast('Не удалось обработать фото');
+            }
+          });
+          uploadLabel.appendChild(fileInput);
+
+          const audioLabel = document.createElement('label');
+          audioLabel.className = 'action-pill' + (step.audio ? ' has-audio' : '');
+          audioLabel.innerHTML =
+            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>' +
+            `<span>${step.audio ? 'Звук есть' : 'Звук'}</span>`;
+
+          const audioInput = document.createElement('input');
+          audioInput.type = 'file';
+          audioInput.accept = 'audio/*,.mp3,.wav,.m4a,.ogg';
+          audioInput.addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            if (file.size > 5 * 1024 * 1024) {
+              showToast('Файл слишком большой (нужно до 5 МБ)');
+              return;
+            }
+            try {
+              step.audio = await readFileAsDataURL(file);
+              await saveStateToDB(state);
+              renderSettings();
+              handleInputChange(false);
+              showToast('Звук сохранён');
+            } catch (err) {
+              showToast('Не удалось загрузить аудио');
+            }
+          });
+          audioLabel.appendChild(audioInput);
+
+          actions.appendChild(uploadLabel);
+          actions.appendChild(audioLabel);
+
+          if (step.audio) {
+            const playBtn = document.createElement('button');
+            playBtn.type = 'button';
+            playBtn.className = 'action-pill';
+            playBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
+            playBtn.setAttribute('aria-label', 'Прослушать');
+            playBtn.addEventListener('click', () => playAudioList([step.audio]));
+            actions.appendChild(playBtn);
+
+            const delAudioBtn = document.createElement('button');
+            delAudioBtn.type = 'button';
+            delAudioBtn.className = 'action-pill';
+            delAudioBtn.textContent = 'Без звука';
+            delAudioBtn.addEventListener('click', async () => {
+              step.audio = '';
+              await saveStateToDB(state);
+              renderSettings();
+            });
+            actions.appendChild(delAudioBtn);
+          }
+
+          const delStepBtn = document.createElement('button');
+          delStepBtn.type = 'button';
+          delStepBtn.className = 'action-pill danger';
+          delStepBtn.textContent = '×';
+          delStepBtn.addEventListener('click', async () => {
+            chain.steps.splice(stepIdx, 1);
+            await saveStateToDB(state);
+            renderSettings();
+            handleInputChange(false);
+          });
+          actions.appendChild(delStepBtn);
+
+          fields.appendChild(phraseInp);
+          fields.appendChild(actions);
+
+          row.appendChild(thumbWrap);
+          row.appendChild(fields);
+          card.appendChild(row);
+        });
+
+        chainsContainer.appendChild(card);
+      });
+    }
+
+    openSettingsBtn.addEventListener('click', () => {
+      stopAllAudio();
+      renderSettings();
+      settingsModal.classList.add('open');
+    });
+
+    closeSettingsBtn.addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+      handleInputChange(false);
+    });
+
+    toggleVoice.addEventListener('change', async () => {
+      state.settings.voice = toggleVoice.checked;
+      await saveStateToDB(state);
+    });
+
+    toggleFallbackTTS.addEventListener('change', async () => {
+      state.settings.fallbackTTS = toggleFallbackTTS.checked;
+      await saveStateToDB(state);
+    });
+
+    toggleChips.addEventListener('change', async () => {
+      state.settings.chips = toggleChips.checked;
+      await saveStateToDB(state);
+      handleInputChange(false);
+    });
+
+    toggleShare.addEventListener('change', async () => {
+      state.settings.share = toggleShare.checked;
+      await saveStateToDB(state);
+      handleInputChange(false);
+    });
+
+    addChainBtn.addEventListener('click', async () => {
+      const phrase = newPhraseInput.value.trim();
+      if (!phrase) return;
+      state.chains.push({
+        id: 'c_' + Math.random().toString(36).slice(2, 10),
+        title: phrase,
+        steps: makeStepsFromPhrase(phrase)
+      });
+      newPhraseInput.value = '';
+      await saveStateToDB(state);
+      renderSettings();
+      handleInputChange(false);
+    });
+
+    // --- Инициализация ---
+    (async function init() {
+      try {
+        const saved = await loadStateFromDB();
+        if (saved && Array.isArray(saved.chains)) {
+          state = {
+            settings: Object.assign(state.settings, saved.settings || {}),
+            chains: saved.chains
+          };
+        } else {
+          await saveStateToDB(state);
+        }
+      } catch (e) {}
+      applyTheme(state.settings.theme);
+      handleInputChange(false);
+    })();
+  </script>
+</body>
+</html>
