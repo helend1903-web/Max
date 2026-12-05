@@ -297,7 +297,7 @@
       opacity: 0.78;
     }
 
-    /* Центральная карточка — занимает максимум высоты */
+    /* Центральная карточка */
     .stage {
       position: relative;
       flex: 1 1 auto;
@@ -329,7 +329,7 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      padding: 6px 8px 46px 8px;
+      padding: 6px 8px 48px 8px;
       opacity: 0;
       transform: scale(0.985);
       transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -343,12 +343,12 @@
       transform: scale(1);
     }
 
-    /* Точки прогресса — в левом верхнем углу карточки, не закрывают героя */
+    /* Точки прогресса — в левом верхнем углу */
     .progress-dots {
       position: absolute;
       top: 10px;
       left: 10px;
-      z-index: 5;
+      z-index: 6;
       display: flex;
       gap: 5px;
       padding: 5px 9px;
@@ -383,16 +383,16 @@
       transform: scale(1.25);
     }
 
-    /* Значок звука — в правом верхнем углу, не мешает подписи снизу */
+    /* Кнопка проигрывания всей фразы (звук + смена картинок) — правый верхний угол */
     .sound-badge {
       position: absolute;
       top: 10px;
       right: 10px;
-      z-index: 5;
-      width: 34px;
-      height: 34px;
+      z-index: 6;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
-      background: rgba(255, 254, 250, 0.9);
+      background: rgba(255, 254, 250, 0.94);
       border: 1.5px solid #DFD7C8;
       color: var(--sound-color);
       display: flex;
@@ -401,11 +401,17 @@
       box-shadow: 0 2px 8px rgba(40, 35, 25, 0.08);
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.15s ease, background 0.2s ease;
     }
 
     .sound-badge.visible {
       opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sound-badge:active {
+      transform: scale(0.92);
     }
 
     .sound-badge.speaking {
@@ -415,7 +421,7 @@
       animation: softPulse 0.9s ease-in-out infinite;
     }
 
-    /* Подпись фразы прямо внутри карточки по нижнему краю */
+    /* Фраза по нижнему краю внутри карточки */
     .phrase-overlay {
       position: absolute;
       left: 8px;
@@ -429,7 +435,7 @@
       gap: 3px 6px;
       padding: 6px 10px;
       border-radius: 14px;
-      background: rgba(255, 254, 250, 0.88);
+      background: rgba(255, 254, 250, 0.9);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       font-size: 20px;
@@ -490,7 +496,7 @@
       justify-content: center;
     }
 
-    /* Полоса подсказок слов (схлопывается в 0, когда подсказок нет) */
+    /* Полоса подсказок слов (схлопывается в 0, когда нет подсказок) */
     .chips-bar {
       flex-shrink: 0;
       display: flex;
@@ -559,7 +565,7 @@
       color: #213C4B;
     }
 
-    /* Нижняя строка: поле ввода + компактная кнопка «шаг назад» */
+    /* Нижняя строка: поле ввода + компактный символ отката на 1 шаг */
     .input-row {
       flex-shrink: 0;
       display: flex;
@@ -579,7 +585,7 @@
       font-family: var(--font-round);
       font-size: 18px;
       font-weight: 500;
-      padding: 11px 42px 11px 14px;
+      padding: 11px 40px 11px 14px;
       border-radius: 16px;
       border: 2px solid var(--input-border);
       background: var(--input-bg);
@@ -621,7 +627,6 @@
       pointer-events: auto;
     }
 
-    /* Компактная кнопка отката на один шаг справа от поля ввода */
     .undo-step-btn {
       flex-shrink: 0;
       width: 44px;
@@ -645,7 +650,6 @@
       transform: scale(0.94);
     }
 
-    /* Ещё плотнее при открытой клавиатуре iPhone */
     @media (max-height: 580px) {
       .app {
         gap: 6px;
@@ -1063,6 +1067,17 @@
       color: var(--modal-danger);
       border-color: #F0C7C5;
     }
+
+    .modal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--modal-border);
+      font-size: 13px;
+      color: var(--modal-muted);
+    }
   </style>
 </head>
 <body>
@@ -1086,9 +1101,9 @@
     <div class="stage" id="stage">
       <div class="progress-dots" id="progressDots"></div>
 
-      <div class="sound-badge" id="soundBadge" aria-hidden="true">
+      <button class="sound-badge" id="soundBadge" type="button" aria-label="Проиграть всю фразу с картинками">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
-      </div>
+      </button>
 
       <img class="stage-img" id="imgA" alt="" />
       <img class="stage-img" id="imgB" alt="" />
@@ -1122,7 +1137,7 @@
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         </button>
       </div>
-      <button class="undo-step-btn hidden" id="undoStepBtn" type="button" aria-label="Убрать последнее слово" title="Убрать последнее слово">
+      <button class="undo-step-btn hidden" id="undoStepBtn" type="button" aria-label="Убрать шаг назад" title="Шаг назад">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><line x1="18" y1="9" x2="12" y2="15"></line><line x1="12" y1="9" x2="18" y2="15"></line></svg>
       </button>
     </div>
@@ -1198,7 +1213,7 @@
       </div>
 
       <div class="note">
-        Предлоги и частицы («на», «в», «под», «не» и др.) склеиваются со следующим словом автоматически. К каждому шагу можно загрузить короткий файл озвучки (.mp3, .wav, .m4a) только с новым словом — при нажатии на картинку они проиграются подряд в целую фразу.
+        Предлоги и частицы («на», «в», «под», «не» и др.) склеиваются со следующим словом автоматически. К каждому шагу можно загрузить короткий файл озвучки (.mp3, .wav, .m4a) только с новым словом — при нажатии на значок звука или картинку вся фраза проиграется с первого шага со сменой кадров.
       </div>
 
       <div class="section-label">Фразы и шаги</div>
@@ -1208,6 +1223,11 @@
       </div>
 
       <div id="chainsContainer"></div>
+
+      <div class="modal-footer">
+        <span>Версия 3.2</span>
+        <button type="button" class="action-pill" id="forceReloadBtn">Обновить интерфейс</button>
+      </div>
     </div>
   </div>
 
@@ -1337,6 +1357,13 @@
       return steps;
     }
 
+    function getStepAddedSegment(chain, stepIdx) {
+      const step = chain.steps[stepIdx];
+      const prevWords = stepIdx > 0 ? splitWords(chain.steps[stepIdx - 1].phrase).length : 0;
+      const curWords = splitWords(step.phrase);
+      return curWords.slice(prevWords).join(' ') || curWords[curWords.length - 1] || '';
+    }
+
     // --- Левенштейн ---
     function levenshtein(a, b) {
       const m = a.length, n = b.length;
@@ -1428,17 +1455,22 @@
       });
     }
 
-    // --- Аудиоплеер ---
+    // --- Аудиоплеер и синхронный пошаговый повтор фразы ---
     const audioPlayer = new Audio();
     audioPlayer.playsInline = true;
-    let audioQueue = [];
+    let replayToken = 0;
+    let replayTimer = null;
 
     function setSpeakingVisual(active) {
       soundBadge.classList.toggle('speaking', active);
     }
 
-    function stopAllAudio() {
-      audioQueue = [];
+    function stopAllAudioAndReplay() {
+      replayToken++;
+      if (replayTimer) {
+        clearTimeout(replayTimer);
+        replayTimer = null;
+      }
       audioPlayer.onended = null;
       audioPlayer.onerror = null;
       setSpeakingVisual(false);
@@ -1449,27 +1481,6 @@
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
-    }
-
-    function playAudioList(urls) {
-      stopAllAudio();
-      audioQueue = urls.filter(Boolean);
-      if (audioQueue.length === 0) return false;
-
-      const playNext = () => {
-        if (audioQueue.length === 0) {
-          setSpeakingVisual(false);
-          return;
-        }
-        const src = audioQueue.shift();
-        audioPlayer.src = src;
-        audioPlayer.onended = playNext;
-        audioPlayer.onerror = playNext;
-        setSpeakingVisual(true);
-        audioPlayer.play().catch(() => setSpeakingVisual(false));
-      };
-      playNext();
-      return true;
     }
 
     let ruVoice = null;
@@ -1483,8 +1494,29 @@
       window.speechSynthesis.onvoiceschanged = loadVoices;
     }
 
-    function speakFallbackTTS(text) {
-      if (!state.settings.fallbackTTS || !text || !('speechSynthesis' in window)) return;
+    function playSingleAudioUrl(url, onDone) {
+      audioPlayer.onended = () => {
+        audioPlayer.onended = null;
+        audioPlayer.onerror = null;
+        if (onDone) onDone();
+      };
+      audioPlayer.onerror = () => {
+        audioPlayer.onended = null;
+        audioPlayer.onerror = null;
+        if (onDone) onDone();
+      };
+      audioPlayer.src = url;
+      setSpeakingVisual(true);
+      audioPlayer.play().catch(() => {
+        if (onDone) onDone();
+      });
+    }
+
+    function speakSingleTTS(text, onDone) {
+      if (!('speechSynthesis' in window) || !text) {
+        if (onDone) onDone();
+        return;
+      }
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
@@ -1492,35 +1524,87 @@
         u.rate = 0.88;
         if (ruVoice) u.voice = ruVoice;
         u.onstart = () => setSpeakingVisual(true);
-        u.onend = () => setSpeakingVisual(false);
-        u.onerror = () => setSpeakingVisual(false);
+        u.onend = () => { if (onDone) onDone(); };
+        u.onerror = () => { if (onDone) onDone(); };
         window.speechSynthesis.speak(u);
-      } catch (e) {}
+      } catch (e) {
+        if (onDone) onDone();
+      }
     }
 
     function playStepAudio(step, addedText) {
+      stopAllAudioAndReplay();
+      const myToken = replayToken;
       if (state.settings.voice && step.audio) {
-        playAudioList([step.audio]);
+        playSingleAudioUrl(step.audio, () => {
+          if (replayToken === myToken) setSpeakingVisual(false);
+        });
       } else if (state.settings.fallbackTTS) {
-        speakFallbackTTS(addedText);
+        speakSingleTTS(addedText, () => {
+          if (replayToken === myToken) setSpeakingVisual(false);
+        });
       }
     }
 
-    function playCurrentPhraseAudio(match) {
+    // Проигрывание всей собранной фразы от 1-го шага с синхронной сменой картинок, точек и подсветки слов
+    function playFullPhraseAnimated(match) {
       if (!match) return;
-      if (state.settings.voice) {
-        const recordedClips = [];
-        for (let i = 0; i <= match.stepIndex; i++) {
-          if (match.chain.steps[i].audio) recordedClips.push(match.chain.steps[i].audio);
-        }
-        if (recordedClips.length > 0) {
-          playAudioList(recordedClips);
+      stopAllAudioAndReplay();
+      const myToken = replayToken;
+      const chain = match.chain;
+      const lastIdx = match.stepIndex;
+
+      function runStep(idx) {
+        if (replayToken !== myToken) return;
+        if (idx > lastIdx) {
+          setSpeakingVisual(false);
           return;
         }
+
+        const step = chain.steps[idx];
+        const addedSegment = getStepAddedSegment(chain, idx);
+        const tempMatch = {
+          chain,
+          step,
+          stepIndex: idx,
+          wordCount: normalize(step.phrase).split(' ').length,
+          addedSegment
+        };
+
+        // Синхронно обновляем картинку, точки прогресса и подсветку слова
+        if (step.image) {
+          showImage(step.image);
+        } else {
+          showImage('', `Шаг «${step.phrase}» без картинки.`);
+        }
+        renderProgressDots(tempMatch);
+        renderPhraseDisplay(tempMatch);
+        setSpeakingVisual(true);
+
+        const next = () => {
+          if (replayToken !== myToken) return;
+          if (idx < lastIdx) {
+            replayTimer = setTimeout(() => runStep(idx + 1), 240);
+          } else {
+            setSpeakingVisual(false);
+          }
+        };
+
+        if (state.settings.voice && step.audio) {
+          playSingleAudioUrl(step.audio, next);
+        } else if (state.settings.fallbackTTS) {
+          speakSingleTTS(addedSegment, next);
+        } else {
+          // Если озвучка на шаге не задана — всё равно плавно показываем смену картинок
+          replayTimer = setTimeout(() => {
+            if (replayToken !== myToken) return;
+            if (idx < lastIdx) runStep(idx + 1);
+            else setSpeakingVisual(false);
+          }, 1100);
+        }
       }
-      if (state.settings.fallbackTTS) {
-        speakFallbackTTS(match.step.phrase);
-      }
+
+      runStep(0);
     }
 
     // --- Состояние ---
@@ -1568,6 +1652,7 @@
     const newPhraseInput = document.getElementById('newPhraseInput');
     const addChainBtn = document.getElementById('addChainBtn');
     const chainsContainer = document.getElementById('chainsContainer');
+    const forceReloadBtn = document.getElementById('forceReloadBtn');
 
     let activeLayer = 'A';
     let currentImageSrc = '';
@@ -1624,16 +1709,6 @@
       progressDots.classList.add('visible');
     }
 
-    function hasAnyAudioForMatch(match) {
-      if (!match) return false;
-      if (state.settings.fallbackTTS) return true;
-      if (!state.settings.voice) return false;
-      for (let i = 0; i <= match.stepIndex; i++) {
-        if (match.chain.steps[i].audio) return true;
-      }
-      return false;
-    }
-
     function findBestMatch(rawText) {
       const hasTrailingSpace = /\s$/.test(rawText);
       const inputNorm = normalize(rawText);
@@ -1651,10 +1726,13 @@
           if (sequenceMatches(inputTokens, stepTokens, hasTrailingSpace)) {
             const wc = stepTokens.length;
             if (!best || wc > best.wordCount) {
-              const prevWords = i > 0 ? splitWords(chain.steps[i - 1].phrase).length : 0;
-              const curWords = splitWords(step.phrase);
-              const addedSegment = curWords.slice(prevWords).join(' ') || curWords[curWords.length - 1];
-              best = { chain, step, stepIndex: i, wordCount: wc, addedSegment };
+              best = {
+                chain,
+                step,
+                stepIndex: i,
+                wordCount: wc,
+                addedSegment: getStepAddedSegment(chain, i)
+              };
             }
           }
         }
@@ -1723,7 +1801,6 @@
         }
       }
 
-      // Если подсказок нет — полностью скрываем полосу, отдавая всё место картинке
       if (suggestions.size === 0) {
         chipsBar.classList.add('hidden');
         return;
@@ -1744,8 +1821,9 @@
       });
     }
 
-    // Компактная кнопка отката на один шаг справа от поля ввода
+    // Компактная кнопка-символ отката на 1 шаг
     undoStepBtn.addEventListener('click', () => {
+      stopAllAudioAndReplay();
       const raw = textInput.value;
       const inputNorm = normalize(raw);
       const inputTokens = inputNorm ? inputNorm.split(' ') : [];
@@ -1804,6 +1882,7 @@
     });
 
     function handleInputChange(allowAudio = true) {
+      stopAllAudioAndReplay();
       const raw = textInput.value;
       const hasText = raw.trim().length > 0;
       clearBtn.classList.toggle('visible', raw.length > 0);
@@ -1835,7 +1914,7 @@
       renderChips(raw, match);
 
       shareBtn.classList.toggle('hidden', !state.settings.share);
-      soundBadge.classList.toggle('visible', hasAnyAudioForMatch(match));
+      soundBadge.classList.add('visible');
 
       const isForwardStep = match.step.id !== lastSpokenStepId && match.wordCount > lastMatchedWordCount;
       lastSpokenStepId = match.step.id;
@@ -1849,15 +1928,22 @@
     textInput.addEventListener('input', () => handleInputChange(true));
 
     clearBtn.addEventListener('click', () => {
-      stopAllAudio();
+      stopAllAudioAndReplay();
       textInput.value = '';
       handleInputChange(false);
       textInput.focus();
     });
 
+    soundBadge.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentMatch) {
+        playFullPhraseAnimated(currentMatch);
+      }
+    });
+
     stage.addEventListener('click', () => {
       if (currentMatch) {
-        playCurrentPhraseAudio(currentMatch);
+        playFullPhraseAnimated(currentMatch);
       }
     });
 
@@ -1868,6 +1954,10 @@
       state.settings.theme = btn.dataset.themeChoice;
       applyTheme(state.settings.theme);
       await saveStateToDB(state);
+    });
+
+    forceReloadBtn.addEventListener('click', () => {
+      window.location.replace(window.location.pathname + '?v=' + Date.now());
     });
 
     // --- Настройки ---
@@ -1969,144 +2059,4 @@
           uploadLabel.appendChild(fileInput);
 
           const audioLabel = document.createElement('label');
-          audioLabel.className = 'action-pill' + (step.audio ? ' has-audio' : '');
-          audioLabel.innerHTML =
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>' +
-            `<span>${step.audio ? 'Звук есть' : 'Звук'}</span>`;
-
-          const audioInput = document.createElement('input');
-          audioInput.type = 'file';
-          audioInput.accept = 'audio/*,.mp3,.wav,.m4a,.ogg';
-          audioInput.addEventListener('change', async (e) => {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            if (file.size > 5 * 1024 * 1024) {
-              showToast('Файл слишком большой (нужно до 5 МБ)');
-              return;
-            }
-            try {
-              step.audio = await readFileAsDataURL(file);
-              await saveStateToDB(state);
-              renderSettings();
-              handleInputChange(false);
-              showToast('Звук сохранён');
-            } catch (err) {
-              showToast('Не удалось загрузить аудио');
-            }
-          });
-          audioLabel.appendChild(audioInput);
-
-          actions.appendChild(uploadLabel);
-          actions.appendChild(audioLabel);
-
-          if (step.audio) {
-            const playBtn = document.createElement('button');
-            playBtn.type = 'button';
-            playBtn.className = 'action-pill';
-            playBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
-            playBtn.setAttribute('aria-label', 'Прослушать');
-            playBtn.addEventListener('click', () => playAudioList([step.audio]));
-            actions.appendChild(playBtn);
-
-            const delAudioBtn = document.createElement('button');
-            delAudioBtn.type = 'button';
-            delAudioBtn.className = 'action-pill';
-            delAudioBtn.textContent = 'Без звука';
-            delAudioBtn.addEventListener('click', async () => {
-              step.audio = '';
-              await saveStateToDB(state);
-              renderSettings();
-            });
-            actions.appendChild(delAudioBtn);
-          }
-
-          const delStepBtn = document.createElement('button');
-          delStepBtn.type = 'button';
-          delStepBtn.className = 'action-pill danger';
-          delStepBtn.textContent = '×';
-          delStepBtn.addEventListener('click', async () => {
-            chain.steps.splice(stepIdx, 1);
-            await saveStateToDB(state);
-            renderSettings();
-            handleInputChange(false);
-          });
-          actions.appendChild(delStepBtn);
-
-          fields.appendChild(phraseInp);
-          fields.appendChild(actions);
-
-          row.appendChild(thumbWrap);
-          row.appendChild(fields);
-          card.appendChild(row);
-        });
-
-        chainsContainer.appendChild(card);
-      });
-    }
-
-    openSettingsBtn.addEventListener('click', () => {
-      stopAllAudio();
-      renderSettings();
-      settingsModal.classList.add('open');
-    });
-
-    closeSettingsBtn.addEventListener('click', () => {
-      settingsModal.classList.remove('open');
-      handleInputChange(false);
-    });
-
-    toggleVoice.addEventListener('change', async () => {
-      state.settings.voice = toggleVoice.checked;
-      await saveStateToDB(state);
-    });
-
-    toggleFallbackTTS.addEventListener('change', async () => {
-      state.settings.fallbackTTS = toggleFallbackTTS.checked;
-      await saveStateToDB(state);
-    });
-
-    toggleChips.addEventListener('change', async () => {
-      state.settings.chips = toggleChips.checked;
-      await saveStateToDB(state);
-      handleInputChange(false);
-    });
-
-    toggleShare.addEventListener('change', async () => {
-      state.settings.share = toggleShare.checked;
-      await saveStateToDB(state);
-      handleInputChange(false);
-    });
-
-    addChainBtn.addEventListener('click', async () => {
-      const phrase = newPhraseInput.value.trim();
-      if (!phrase) return;
-      state.chains.push({
-        id: 'c_' + Math.random().toString(36).slice(2, 10),
-        title: phrase,
-        steps: makeStepsFromPhrase(phrase)
-      });
-      newPhraseInput.value = '';
-      await saveStateToDB(state);
-      renderSettings();
-      handleInputChange(false);
-    });
-
-    // --- Инициализация ---
-    (async function init() {
-      try {
-        const saved = await loadStateFromDB();
-        if (saved && Array.isArray(saved.chains)) {
-          state = {
-            settings: Object.assign(state.settings, saved.settings || {}),
-            chains: saved.chains
-          };
-        } else {
-          await saveStateToDB(state);
-        }
-      } catch (e) {}
-      applyTheme(state.settings.theme);
-      handleInputChange(false);
-    })();
-  </script>
-</body>
-</html>
+    
