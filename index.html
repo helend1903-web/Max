@@ -98,7 +98,7 @@
     }
     .stage-img {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 6px 8px 48px 8px;
-      opacity: 0; transform: scale(0.985); transition: opacity 0.26s ease, transform 0.3s cubic-bezier(0.22,1,0.36,1);
+      opacity: 0; transform: scale(0.985); transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22,1,0.36,1);
       pointer-events: none; user-select: none; -webkit-user-select: none;
     }
     .stage-img.visible { opacity: 1; transform: scale(1); }
@@ -108,7 +108,7 @@
       backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
     }
     .progress-dots.visible { opacity: 1; }
-    .p-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dot-idle); transition: background 0.25s ease, transform 0.25s ease; }
+    .p-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dot-idle); transition: background 0.2s ease, transform 0.2s ease; }
     .p-dot.filled { background: var(--dot-filled); }
     .p-dot.current { background: var(--dot-current); transform: scale(1.25); }
     .sound-badge {
@@ -130,7 +130,7 @@
     }
     .phrase-overlay.visible { opacity: 1; }
     .phrase-word { padding: 2px 6px; border-radius: 8px; color: var(--caption-text); }
-    .phrase-word.active { background: var(--highlight-bg); color: var(--highlight-text); box-shadow: inset 0 -2px 0 var(--highlight-edge); animation: popIn 0.2s ease; }
+    .phrase-word.active { background: var(--highlight-bg); color: var(--highlight-text); box-shadow: inset 0 -2px 0 var(--highlight-edge); animation: popIn 0.18s ease; }
     .stage-placeholder {
       display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
       color: #7D7468; padding: 20px; font-size: 15px; line-height: 1.45; max-width: 290px; transition: opacity 0.2s ease;
@@ -317,7 +317,7 @@
         <label class="toggle-item"><span>Кнопка «Отправить»</span><span class="switch"><input type="checkbox" id="toggleShare" checked /><span class="slider"></span></span></label>
       </div>
 
-      <div class="note">Предлоги и частицы склеиваются со следующим словом автоматически. К каждому шагу можно загрузить аудиофайл (.mp3, .wav, .m4a) только с новым словом — при нажатии на значок звука или картинку вся фраза проиграется с первого шага со сменой кадров.</div>
+      <div class="note">Предлоги и частицы склеиваются со следующим словом автоматически. К каждому шагу можно загрузить аудиофайл (.mp3, .wav, .m4a) только с новым словом — паузы тишины в файлах обрезаются автоматически.</div>
 
       <div class="section-label">Фразы и шаги</div>
       <div class="add-chain-box">
@@ -328,7 +328,7 @@
       <div id="chainsContainer"></div>
 
       <div class="modal-footer">
-        <span>Версия 3.2</span>
+        <span>Версия 3.3</span>
         <button type="button" class="action-pill" id="forceReloadBtn">Обновить интерфейс</button>
       </div>
     </div>
@@ -495,10 +495,22 @@
       });
     }
 
-    const audioPlayer = new Audio();
-    audioPlayer.playsInline = true;
+    // --- Web Audio API: быстрая озвучка с автообрезкой тишины + очередь для быстрой печати ---
+    const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+    let activeBufferSource = null;
+    const decodedAudioCache = new Map();
+
+    const fallbackPlayer = new Audio();
+    fallbackPlayer.playsInline = true;
+
     let replayToken = 0;
     let replayTimer = null;
+    let isFullReplaying = false;
+
+    let typingQueue = [];
+    let isTypingAudioPlaying = false;
+
     let ruVoice = null;
     function loadVoices() {
       if (!('speechSynthesis' in window)) return;
@@ -507,6 +519,50 @@
     if ('speechSynthesis' in window) {
       loadVoices();
       window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function ensureAudioCtx() {
+      if (!AudioCtxClass) return null;
+      if (!audioCtx) audioCtx = new AudioCtxClass();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function dataURLToArrayBuffer(dataUrl) {
+      const b64 = dataUrl.split(',')[1];
+      const bin = atob(b64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    function detectTrimBounds(audioBuffer) {
+      const data = audioBuffer.getChannelData(0);
+      const sr = audioBuffer.sampleRate;
+      const threshold = 0.008;
+      let startSample = 0;
+      let endSample = data.length - 1;
+
+      while (startSample < data.length && Math.abs(data[startSample]) < threshold) startSample++;
+      while (endSample > startSample && Math.abs(data[endSample]) < threshold) endSample--;
+
+      if (endSample <= startSample) return { start: 0, duration: audioBuffer.duration };
+      const start = Math.max(0, startSample / sr - 0.035);
+      const end = Math.min(audioBuffer.duration, endSample / sr + 0.055);
+      return { start, duration: Math.max(0.08, end - start) };
+    }
+
+    async function getTrimmedBuffer(cacheKey, dataUrl) {
+      if (decodedAudioCache.has(cacheKey)) return decodedAudioCache.get(cacheKey);
+      const ctx = ensureAudioCtx();
+      if (!ctx) return null;
+      const ab = dataURLToArrayBuffer(dataUrl);
+      const audioBuffer = await ctx.decodeAudioData(ab);
+      const bounds = detectTrimBounds(audioBuffer);
+      const entry = { buffer: audioBuffer, start: bounds.start, duration: bounds.duration };
+      decodedAudioCache.set(cacheKey, entry);
+      return entry;
     }
 
     let state = {
@@ -544,7 +600,8 @@
     let activeLayer = 'A';
     let currentImageSrc = '';
     let currentMatch = null;
-    let lastSpokenStepId = null;
+    let lastMatchedChainId = null;
+    let lastMatchedStepIndex = -1;
     let lastMatchedWordCount = 0;
     let toastTimer = null;
 
@@ -555,53 +612,131 @@
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
     }
     function setSpeakingVisual(active) { soundBadge.classList.toggle('speaking', active); }
-    function stopAllAudioAndReplay() {
-      replayToken++;
-      if (replayTimer) { clearTimeout(replayTimer); replayTimer = null; }
-      audioPlayer.onended = null;
-      audioPlayer.onerror = null;
-      setSpeakingVisual(false);
-      try { audioPlayer.pause(); audioPlayer.currentTime = 0; } catch (e) {}
+
+    function stopCurrentSoundHardware() {
+      if (activeBufferSource) {
+        try { activeBufferSource.onended = null; activeBufferSource.stop(); } catch (e) {}
+        activeBufferSource = null;
+      }
+      fallbackPlayer.onended = null;
+      fallbackPlayer.onerror = null;
+      try { fallbackPlayer.pause(); fallbackPlayer.currentTime = 0; } catch (e) {}
       if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
     }
-    function playSingleAudioUrl(url, onDone) {
-      audioPlayer.onended = () => { audioPlayer.onended = null; audioPlayer.onerror = null; if (onDone) onDone(); };
-      audioPlayer.onerror = () => { audioPlayer.onended = null; audioPlayer.onerror = null; if (onDone) onDone(); };
-      audioPlayer.src = url;
-      setSpeakingVisual(true);
-      audioPlayer.play().catch(() => { if (onDone) onDone(); });
+
+    function stopAllAudioAndReplay() {
+      replayToken++;
+      isFullReplaying = false;
+      typingQueue = [];
+      isTypingAudioPlaying = false;
+      if (replayTimer) { clearTimeout(replayTimer); replayTimer = null; }
+      stopCurrentSoundHardware();
+      setSpeakingVisual(false);
     }
-    function speakSingleTTS(text, onDone) {
-      if (!('speechSynthesis' in window) || !text) { if (onDone) onDone(); return; }
+
+    function playAudioClip(cacheKey, dataUrl, myToken, onDone) {
+      const done = () => { if (replayToken === myToken && onDone) onDone(); };
+      const ctx = ensureAudioCtx();
+      if (ctx) {
+        getTrimmedBuffer(cacheKey, dataUrl).then((entry) => {
+          if (replayToken !== myToken) return;
+          if (!entry) { playFallbackElement(dataUrl, done); return; }
+          stopCurrentSoundHardware();
+          const src = ctx.createBufferSource();
+          src.buffer = entry.buffer;
+          src.connect(ctx.destination);
+          activeBufferSource = src;
+          setSpeakingVisual(true);
+          src.onended = () => {
+            if (activeBufferSource === src) activeBufferSource = null;
+            done();
+          };
+          src.start(0, entry.start, entry.duration);
+        }).catch(() => {
+          if (replayToken === myToken) playFallbackElement(dataUrl, done);
+        });
+      } else {
+        playFallbackElement(dataUrl, done);
+      }
+    }
+
+    function playFallbackElement(url, onDone) {
+      fallbackPlayer.onended = () => { fallbackPlayer.onended = null; fallbackPlayer.onerror = null; if (onDone) onDone(); };
+      fallbackPlayer.onerror = () => { fallbackPlayer.onended = null; fallbackPlayer.onerror = null; if (onDone) onDone(); };
+      fallbackPlayer.src = url;
+      setSpeakingVisual(true);
+      fallbackPlayer.play().catch(() => { if (onDone) onDone(); });
+    }
+
+    function speakSingleTTS(text, myToken, onDone) {
+      const done = () => { if (replayToken === myToken && onDone) onDone(); };
+      if (!('speechSynthesis' in window) || !text) { done(); return; }
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'ru-RU'; u.rate = 0.88;
+        u.lang = 'ru-RU'; u.rate = 0.94;
         if (ruVoice) u.voice = ruVoice;
         u.onstart = () => setSpeakingVisual(true);
-        u.onend = () => { if (onDone) onDone(); };
-        u.onerror = () => { if (onDone) onDone(); };
+        u.onend = done;
+        u.onerror = done;
         window.speechSynthesis.speak(u);
-      } catch (e) { if (onDone) onDone(); }
+      } catch (e) { done(); }
     }
-    function playStepAudio(step, addedText) {
-      stopAllAudioAndReplay();
-      const myToken = replayToken;
-      if (state.settings.voice && step.audio) {
-        playSingleAudioUrl(step.audio, () => { if (replayToken === myToken) setSpeakingVisual(false); });
-      } else if (state.settings.fallbackTTS) {
-        speakSingleTTS(addedText, () => { if (replayToken === myToken) setSpeakingVisual(false); });
+
+    // Очередь воспроизведения при быстром наборе текста (предыдущее слово не обрывается)
+    function enqueueTypingStep(step, addedText) {
+      const hasFile = Boolean(state.settings.voice && step.audio);
+      const useTTS = !hasFile && state.settings.fallbackTTS;
+      if (!hasFile && !useTTS) return;
+      typingQueue.push({
+        key: step.id + ':' + (step.audio ? step.audio.length : 0),
+        audio: hasFile ? step.audio : '',
+        text: addedText
+      });
+      if (!isTypingAudioPlaying) drainTypingQueue(replayToken);
+    }
+
+    function drainTypingQueue(myToken) {
+      if (replayToken !== myToken) { isTypingAudioPlaying = false; return; }
+      if (typingQueue.length === 0) {
+        isTypingAudioPlaying = false;
+        setSpeakingVisual(false);
+        return;
       }
+      isTypingAudioPlaying = true;
+      const item = typingQueue.shift();
+      const next = () => {
+        if (replayToken !== myToken) return;
+        replayTimer = setTimeout(() => drainTypingQueue(myToken), 35);
+      };
+      if (item.audio) playAudioClip(item.key, item.audio, myToken, next);
+      else speakSingleTTS(item.text, myToken, next);
     }
+
+    // Синхронное воспроизведение всей фразы со сменой картинок (ускоренные переходы + автообрезка тишины)
     function playFullPhraseAnimated(match) {
       if (!match) return;
       stopAllAudioAndReplay();
+      isFullReplaying = true;
       const myToken = replayToken;
       const chain = match.chain;
       const lastIdx = match.stepIndex;
+
+      // Преддекодируем аудио всех шагов цепочки заранее, чтобы на 1-м шаге не было задержки
+      if (state.settings.voice && ensureAudioCtx()) {
+        for (let i = 0; i <= lastIdx; i++) {
+          const st = chain.steps[i];
+          if (st.audio) getTrimmedBuffer(st.id + ':' + st.audio.length, st.audio).catch(() => {});
+        }
+      }
+
       function runStep(idx) {
         if (replayToken !== myToken) return;
-        if (idx > lastIdx) { setSpeakingVisual(false); return; }
+        if (idx > lastIdx) {
+          isFullReplaying = false;
+          setSpeakingVisual(false);
+          return;
+        }
         const step = chain.steps[idx];
         const addedSegment = getStepAddedSegment(chain, idx);
         const tempMatch = { chain, step, stepIndex: idx, wordCount: normalize(step.phrase).split(' ').length, addedSegment };
@@ -610,14 +745,24 @@
         renderProgressDots(tempMatch);
         renderPhraseDisplay(tempMatch);
         setSpeakingVisual(true);
+
         const next = () => {
           if (replayToken !== myToken) return;
-          if (idx < lastIdx) replayTimer = setTimeout(() => runStep(idx + 1), 240);
-          else setSpeakingVisual(false);
+          if (idx < lastIdx) replayTimer = setTimeout(() => runStep(idx + 1), 60);
+          else { isFullReplaying = false; setSpeakingVisual(false); }
         };
-        if (state.settings.voice && step.audio) playSingleAudioUrl(step.audio, next);
-        else if (state.settings.fallbackTTS) speakSingleTTS(addedSegment, next);
-        else replayTimer = setTimeout(() => { if (replayToken === myToken) { if (idx < lastIdx) runStep(idx + 1); else setSpeakingVisual(false); } }, 1100);
+
+        if (state.settings.voice && step.audio) {
+          playAudioClip(step.id + ':' + step.audio.length, step.audio, myToken, next);
+        } else if (state.settings.fallbackTTS) {
+          speakSingleTTS(addedSegment, myToken, next);
+        } else {
+          replayTimer = setTimeout(() => {
+            if (replayToken !== myToken) return;
+            if (idx < lastIdx) runStep(idx + 1);
+            else { isFullReplaying = false; setSpeakingVisual(false); }
+          }, 700);
+        }
       }
       runStep(0);
     }
@@ -727,6 +872,7 @@
         const btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'chip'; btn.textContent = label;
         btn.addEventListener('click', () => {
+          ensureAudioCtx();
           const baseRaw = splitWords(textInput.value).slice(0, baseCount);
           textInput.value = baseRaw.concat([label]).join(' ') + ' ';
           handleInputChange(true);
@@ -736,18 +882,21 @@
     }
 
     function handleInputChange(allowAudio = true) {
-      stopAllAudioAndReplay();
+      if (isFullReplaying) stopAllAudioAndReplay();
       const raw = textInput.value;
       clearBtn.classList.toggle('visible', raw.length > 0);
       undoStepBtn.classList.toggle('hidden', raw.trim().length === 0);
       const match = findBestMatch(raw);
       currentMatch = match;
+
       if (!match) {
+        if (lastMatchedWordCount > 0) stopAllAudioAndReplay();
         showImage(''); renderProgressDots(null); renderPhraseDisplay(null); renderChips(raw, null);
         shareBtn.classList.add('hidden'); soundBadge.classList.remove('visible');
-        lastSpokenStepId = null; lastMatchedWordCount = 0;
+        lastMatchedChainId = null; lastMatchedStepIndex = -1; lastMatchedWordCount = 0;
         return;
       }
+
       if (match.step.image) showImage(match.step.image);
       else showImage('', `Шаг «${match.step.phrase}» готов.<br>Добавь картинку в настройках (шестерёнка справа вверху).`);
       renderProgressDots(match);
@@ -755,10 +904,31 @@
       renderChips(raw, match);
       shareBtn.classList.toggle('hidden', !state.settings.share);
       soundBadge.classList.add('visible');
-      const isForward = match.step.id !== lastSpokenStepId && match.wordCount > lastMatchedWordCount;
-      lastSpokenStepId = match.step.id;
+
+      const prevChainId = lastMatchedChainId;
+      const prevStepIdx = lastMatchedStepIndex;
+      const prevWC = lastMatchedWordCount;
+
+      lastMatchedChainId = match.chain.id;
+      lastMatchedStepIndex = match.stepIndex;
       lastMatchedWordCount = match.wordCount;
-      if (allowAudio && isForward) playStepAudio(match.step, match.addedSegment);
+
+      if (match.wordCount < prevWC) {
+        // Откат назад (Backspace) — сбрасываем очередь звука
+        stopAllAudioAndReplay();
+        return;
+      }
+
+      if (allowAudio && match.wordCount > prevWC) {
+        ensureAudioCtx();
+        if (prevChainId === match.chain.id && match.stepIndex > prevStepIdx) {
+          for (let i = prevStepIdx + 1; i <= match.stepIndex; i++) {
+            enqueueTypingStep(match.chain.steps[i], getStepAddedSegment(match.chain, i));
+          }
+        } else {
+          enqueueTypingStep(match.step, match.addedSegment);
+        }
+      }
     }
 
     undoStepBtn.addEventListener('click', () => {
@@ -805,10 +975,11 @@
       }
     });
 
+    textInput.addEventListener('focus', () => ensureAudioCtx());
     textInput.addEventListener('input', () => handleInputChange(true));
     clearBtn.addEventListener('click', () => { stopAllAudioAndReplay(); textInput.value = ''; handleInputChange(false); textInput.focus(); });
-    soundBadge.addEventListener('click', (e) => { e.stopPropagation(); if (currentMatch) playFullPhraseAnimated(currentMatch); });
-    stage.addEventListener('click', () => { if (currentMatch) playFullPhraseAnimated(currentMatch); });
+    soundBadge.addEventListener('click', (e) => { e.stopPropagation(); ensureAudioCtx(); if (currentMatch) playFullPhraseAnimated(currentMatch); });
+    stage.addEventListener('click', () => { ensureAudioCtx(); if (currentMatch) playFullPhraseAnimated(currentMatch); });
 
     themeGrid.addEventListener('click', async (e) => {
       const btn = e.target.closest('.theme-option');
@@ -901,7 +1072,12 @@
             const playBtn = document.createElement('button');
             playBtn.type = 'button'; playBtn.className = 'action-pill';
             playBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>';
-            playBtn.addEventListener('click', () => { stopAllAudioAndReplay(); playSingleAudioUrl(step.audio, () => setSpeakingVisual(false)); });
+            playBtn.addEventListener('click', () => {
+              ensureAudioCtx();
+              stopAllAudioAndReplay();
+              const t = replayToken;
+              playAudioClip(step.id + ':' + step.audio.length, step.audio, t, () => setSpeakingVisual(false));
+            });
             actions.appendChild(playBtn);
 
             const delAudioBtn = document.createElement('button');
